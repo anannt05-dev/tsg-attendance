@@ -173,11 +173,22 @@
 
           <!-- Staff Name Selector + Add New Joinee Option -->
           <div class="sm:col-span-2 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <label for="staffSelect" class="block text-xs font-semibold text-slate-300">
                 Staff Name <span class="text-rose-400">*</span>
               </label>
-              <span id="staffLoadStatus" class="text-[11px] text-amber-400/90 font-medium">Select staff or "+ Add New Staff"</span>
+              <div class="flex items-center gap-2">
+                <span id="staffLoadStatus" class="text-[11px] text-amber-400/90 font-medium">Select staff or "+ Add New Staff"</span>
+                <button type="button" onclick="fetchActiveStaffForPeriod(true)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">↻ Refresh</button>
+              </div>
+            </div>
+
+            <!-- Optional Exact Sheet Tab Override (Populated automatically from Google Sheet) -->
+            <div id="sheetTabPickerWrapper" class="hidden">
+              <div class="flex items-center gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2">
+                <span class="text-[11px] text-slate-400 shrink-0">Sheet Tab:</span>
+                <select id="sheetTabSelect" class="w-full bg-transparent text-xs font-semibold text-amber-300 outline-none"></select>
+              </div>
             </div>
 
             <select
@@ -596,7 +607,6 @@
   var sheet = findMonthSheet(ss, month, year);
   var isFallback = false;
   if (!sheet) {
-    // Use the MOST RECENT sheet (last tab) instead of old 2021 first tab
     var allSheets = ss.getSheets();
     sheet = allSheets[allSheets.length - 1];
     isFallback = true;
@@ -610,7 +620,6 @@
     for (var i = 0; i &lt; rows.length; i++) {
       var empName = String(rows[i][cols.nameCol - 1] || '').trim();
       var status = cols.statusCol &gt; 0 ? String(rows[i][cols.statusCol - 1] || '').trim().toUpperCase() : '';
-      // Skip header/total rows and deactivated staff
       if (empName &amp;&amp;
           empName.toUpperCase() !== 'EMP NAME' &amp;&amp;
           empName.toUpperCase() !== 'NAME' &amp;&amp;
@@ -638,7 +647,6 @@ function doPost(e) {
 
     var sheet = findMonthSheet(ss, payload.month, payload.year);
     if (!sheet) {
-      // Clone the MOST RECENT sheet tab (last tab) so current active staff &amp; formulas are preserved
       var template = allSheets[allSheets.length - 1];
       var newSheetName = 'SALARY SHEET FOR ' + String(payload.month).toUpperCase() + ' ' + payload.year;
       sheet = template.copyTo(ss).setName(newSheetName);
@@ -657,7 +665,6 @@ function doPost(e) {
       }
     }
 
-    // Add new joinee row only if genuinely not present in this sheet
     if (matchedRow === -1) {
       matchedRow = lastRow + 1;
       sheet.getRange(matchedRow, cols.nameCol).setValue(targetName);
@@ -674,18 +681,18 @@ function doPost(e) {
     if (!sheet.getRange(headerRow, 23).getValue()) sheet.getRange(headerRow, 23).setValue('FINE (INR)');
     if (!sheet.getRange(headerRow, 24).getValue()) sheet.getRange(headerRow, 24).setValue('DEPOSIT (INR)');
 
-    sheet.getRange(matchedRow, 4).setValue(Number(payload.wo));              // Col D: WO
-    sheet.getRange(matchedRow, 6).setValue(leaveAndLateDed);                 // Col F: LV
-    sheet.getRange(matchedRow, 7).setValue(Number(payload.absent));          // Col G: Absent
-    sheet.getRange(matchedRow, 10).setValue(Number(payload.presentDays));    // Col J: P
-    sheet.getRange(matchedRow, 12).setValue(Number(payload.encashDays));     // Col L: ENCASH
-    sheet.getRange(matchedRow, 13).setValue(Number(payload.daysInMonth));    // Col M: Days in month
-    sheet.getRange(matchedRow, 14).setValue(Number(payload.salaryDays));     // Col N: SALARY DAYS
-    sheet.getRange(matchedRow, 20).setValue(Number(payload.otDays));         // Col T: Bonus / OT Days
-    sheet.getRange(matchedRow, 21).setValue(String(payload.location));       // Col U: Location
-    sheet.getRange(matchedRow, 22).setValue(Number(payload.otHours));        // Col V: OT Hours
-    sheet.getRange(matchedRow, 23).setValue(Number(payload.fineAmount));     // Col W: Fine (INR)
-    sheet.getRange(matchedRow, 24).setValue(Number(payload.depositAmount));  // Col X: Deposit (INR)
+    sheet.getRange(matchedRow, 4).setValue(Number(payload.wo));
+    sheet.getRange(matchedRow, 6).setValue(leaveAndLateDed);
+    sheet.getRange(matchedRow, 7).setValue(Number(payload.absent));
+    sheet.getRange(matchedRow, 10).setValue(Number(payload.presentDays));
+    sheet.getRange(matchedRow, 12).setValue(Number(payload.encashDays));
+    sheet.getRange(matchedRow, 13).setValue(Number(payload.daysInMonth));
+    sheet.getRange(matchedRow, 14).setValue(Number(payload.salaryDays));
+    sheet.getRange(matchedRow, 20).setValue(Number(payload.otDays));
+    sheet.getRange(matchedRow, 21).setValue(String(payload.location));
+    sheet.getRange(matchedRow, 22).setValue(Number(payload.otHours));
+    sheet.getRange(matchedRow, 23).setValue(Number(payload.fineAmount));
+    sheet.getRange(matchedRow, 24).setValue(Number(payload.depositAmount));
 
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'success', row: matchedRow, sheet: sheet.getName() }))
@@ -702,8 +709,8 @@ function doPost(e) {
 function detectColumns(sheet) {
   var scanRows = Math.min(sheet.getLastRow(), 5);
   var scanCols = Math.min(sheet.getLastColumn(), 25);
-  var nameCol = 3;   // Default Col C
-  var statusCol = 19; // Default Col S
+  var nameCol = 3;
+  var statusCol = 19;
   var startRow = 2;
   if (scanRows &gt;= 1 &amp;&amp; scanCols &gt;= 1) {
     var grid = sheet.getRange(1, 1, scanRows, scanCols).getValues();
@@ -725,12 +732,11 @@ function detectColumns(sheet) {
 
 function findMonthSheet(ss, month, year) {
   var mFull = String(month).trim().toUpperCase();
-  var mShort = mFull.substring(0, 3); // e.g., OCT, NOV, DEC
-  var yFull = String(year).trim();    // e.g., 2026
-  var yShort = yFull.slice(-2);       // e.g., 26
+  var mShort = mFull.substring(0, 3);
+  var yFull = String(year).trim();
+  var yShort = yFull.slice(-2);
 
   var sheets = ss.getSheets();
-  // Pass 1: Match BOTH Month (full or 3-letter) AND Year (2026 or 26)
   for (var i = sheets.length - 1; i &gt;= 0; i--) {
     var sName = sheets[i].getName().toUpperCase();
     var hasMonth = (sName.indexOf(mFull) !== -1) || (new RegExp('\\b' + mShort + '\\b').test(sName));
@@ -739,7 +745,6 @@ function findMonthSheet(ss, month, year) {
       return sheets[i];
     }
   }
-  // Pass 2: Match Month only from the newest tabs backwards (only if tab has no conflicting old year)
   for (var j = sheets.length - 1; j &gt;= 0; j--) {
     var sName2 = sheets[j].getName().toUpperCase();
     var hasMonth2 = (sName2.indexOf(mFull) !== -1) || (new RegExp('\\b' + mShort + '\\b').test(sName2));
@@ -769,17 +774,122 @@ function findMonthSheet(ss, month, year) {
     const staffNameInput = document.getElementById('staffName');
     const newStaffWrapper = document.getElementById('newStaffWrapper');
     const staffLoadStatus = document.getElementById('staffLoadStatus');
+    const sheetTabPickerWrapper = document.getElementById('sheetTabPickerWrapper');
+    const sheetTabSelect = document.getElementById('sheetTabSelect');
     const locationSelect = document.getElementById('location');
     const monthSelect = document.getElementById('month');
     const yearSelect = document.getElementById('year');
     const daysInMonthBadge = document.getElementById('daysInMonthBadge');
+    let staffFetchSeq = 0;
 
     // Initialize default date, saved URL & staff list on load
     window.addEventListener('DOMContentLoaded', () => {
       initDefaultPeriod();
       loadSavedScriptUrl();
-      fetchActiveStaffForPeriod();
+      fetchActiveStaffForPeriod(false);
       recalculateAttendance();
+    });
+
+    function initDefaultPeriod() {
+      const now = new Date();
+      const monthNames = Object.keys(MONTH_INDEX);
+      const currentMonthName = monthNames[now.getMonth()];
+      const currentYear = String(now.getFullYear());
+      if (monthSelect.querySelector(`option[value="${currentMonthName}"]`)) {
+        monthSelect.value = currentMonthName;
+      }
+      if (yearSelect.querySelector(`option[value="${currentYear}"]`)) {
+        yearSelect.value = currentYear;
+      }
+    }
+
+    // Calculate exact calendar days in selected Month & Year (handles Feb 28/29, 30, 31)
+    function getDaysInMonth(monthName, yearNum) {
+      const mIdx = MONTH_INDEX[monthName];
+      return new Date(Number(yearNum), mIdx + 1, 0).getDate();
+    }
+
+    // Fetch active staff from Google Sheet whenever Month, Year, or Sheet Tab changes
+    async function fetchActiveStaffForPeriod(useManualTab = false) {
+      const fetchId = ++latestFetchId;
+      const scriptUrl = localStorage.getItem(STORAGE_KEY) || '';
+      const month = monthSelect.value;
+      const year = yearSelect.value;
+      const chosenTab = useManualTab ? sheetTabSelect.value : '';
+
+      // Clear dropdown completely before fetching
+      staffSelect.innerHTML = `<option value="">-- Choose Staff for ${month} ${year} --</option>`;
+
+      if (!scriptUrl) {
+        sheetTabPickerWrapper.classList.add('hidden');
+        staffSelect.innerHTML += `<option value="__NEW__">+ Add / Type Staff Name</option>`;
+        staffSelect.value = '__NEW__';
+        newStaffWrapper.classList.remove('hidden');
+        staffLoadStatus.textContent = 'Connect Sheet Sync to auto-load active staff';
+        return;
+      }
+
+      staffLoadStatus.textContent = `Loading active staff for ${month} ${year}...`;
+      try {
+        let queryUrl = `${scriptUrl}?month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`;
+        if (chosenTab) {
+          queryUrl += `&tab=${encodeURIComponent(chosenTab)}`;
+        }
+        const res = await fetch(queryUrl);
+        const data = await res.json();
+
+        // Ignore stale responses if user changed Month/Tab quickly
+        if (fetchId !== latestFetchId) return;
+
+        // Populate Sheet Tab selector so user can verify or switch tabs directly
+        if (data && Array.isArray(data.sheets) && data.sheets.length > 0) {
+          sheetTabPickerWrapper.classList.remove('hidden');
+          sheetTabSelect.innerHTML = '';
+          data.sheets.slice().reverse().forEach(tabName => {
+            const opt = document.createElement('option');
+            opt.value = tabName;
+            opt.textContent = tabName;
+            if (tabName === data.sheet) opt.selected = true;
+            sheetTabSelect.appendChild(opt);
+          });
+        }
+
+        // Rebuild dropdown cleanly from scratch
+        staffSelect.innerHTML = `<option value="">-- Choose Staff (${data.sheet || month}) --</option>`;
+
+        const uniqueStaff = Array.isArray(data.staff) ? [...new Set(data.staff)] : [];
+        if (uniqueStaff.length > 0) {
+          uniqueStaff.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            staffSelect.appendChild(opt);
+          });
+          staffLoadStatus.textContent = `${uniqueStaff.length} active staff loaded`;
+        } else {
+          staffLoadStatus.textContent = 'No staff rows found in this tab';
+        }
+      } catch (err) {
+        if (fetchId !== latestFetchId) return;
+        staffLoadStatus.textContent = 'Offline / Type staff name below';
+      } finally {
+        if (fetchId !== latestFetchId) return;
+        const addOpt = document.createElement('option');
+        addOpt.value = '__NEW__';
+        addOpt.textContent = '+ Add New Staff (New Joinee)';
+        staffSelect.appendChild(addOpt);
+
+        if (staffSelect.options.length === 2) {
+          staffSelect.value = '__NEW__';
+          newStaffWrapper.classList.remove('hidden');
+        } else {
+          newStaffWrapper.classList.add('hidden');
+        }
+      }
+    }
+
+    sheetTabSelect.addEventListener('change', () => {
+      fetchActiveStaffForPeriod(true);
     });
 
     function initDefaultPeriod() {
@@ -803,11 +913,12 @@ function findMonthSheet(ss, month, year) {
 
     // Fetch active staff from Google Sheet whenever Month or Year changes
     async function fetchActiveStaffForPeriod() {
+      const seq = ++staffFetchSeq;
       const scriptUrl = localStorage.getItem(STORAGE_KEY) || '';
       const month = monthSelect.value;
       const year = yearSelect.value;
 
-      // Reset dropdown options
+      // Reset dropdown options cleanly
       staffSelect.innerHTML = `<option value="">-- Choose Staff for ${month} ${year} --</option>`;
 
       if (!scriptUrl) {
@@ -823,21 +934,31 @@ function findMonthSheet(ss, month, year) {
         const queryUrl = `${scriptUrl}?month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`;
         const res = await fetch(queryUrl);
         const data = await res.json();
+        if (seq !== staffFetchSeq) return;
+
+        // Re-clear right before populating to guarantee zero duplicates
+        staffSelect.innerHTML = `<option value="">-- Choose Staff for ${month} ${year} --</option>`;
 
         if (data && Array.isArray(data.staff) && data.staff.length > 0) {
-          data.staff.forEach(name => {
+          const seen = new Set();
+          data.staff.forEach(rawName => {
+            const clean = String(rawName || '').trim().toUpperCase();
+            if (!clean || seen.has(clean)) return;
+            seen.add(clean);
             const opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
+            opt.value = clean;
+            opt.textContent = clean;
             staffSelect.appendChild(opt);
           });
-          staffLoadStatus.textContent = `${data.staff.length} active staff loaded from "${data.sheet}"`;
+          staffLoadStatus.textContent = `${seen.size} active staff loaded from "${data.sheet}"`;
         } else {
           staffLoadStatus.textContent = 'No existing rows found — add staff below';
         }
       } catch (err) {
+        if (seq !== staffFetchSeq) return;
         staffLoadStatus.textContent = 'Offline / Type staff name below';
       } finally {
+        if (seq !== staffFetchSeq) return;
         const addOpt = document.createElement('option');
         addOpt.value = '__NEW__';
         addOpt.textContent = '+ Add New Staff (New Joinee)';
@@ -1071,7 +1192,7 @@ function findMonthSheet(ss, month, year) {
     ['month', 'year'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => {
         recalculateAttendance();
-        fetchActiveStaffForPeriod();
+        fetchActiveStaffForPeriod(false);
       });
     });
 
@@ -1126,6 +1247,7 @@ function findMonthSheet(ss, month, year) {
 
       const payload = {
         action: 'submitAttendance',
+        forcedTab: sheetTabSelect.value || '',
         staffName: m.staffName,
         location: m.location,
         month: m.month,
