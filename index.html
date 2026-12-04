@@ -1,97 +1,310 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TSG Attendance Portal | The Serial Griller</title>
+  <title>TSG Attendance &amp; Payroll Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            grill: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-              700: '#b45309',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Custom scrollbar and subtle grill glow */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type=number] { -moz-appearance: textfield; }
+    body { font-family: 'Inter', sans-serif; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950">
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <!-- Flame / Grill Brand Emblem -->
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-          <svg class="w-6 h-6 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C10.5 5.5 7 7.5 7 12a5 5 0 0 0 10 0c0-1.5-.6-3-1.5-4.2-.2 1.1-1 2-2 2.2.6-2.5-.2-5.5-1.5-8zm0 15a3 3 0 0 1-3-3c0-1.4.8-2.6 1.8-3.5.1 1 .7 1.8 1.6 2.1-.2-1.1.2-2.2.8-3 .5.9.8 2.1.8 3.4a3 3 0 0 1-2 3z"/>
-          </svg>
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-extrabold text-sm shrink-0">
+          TSG
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">TSG Attendance Portal</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 uppercase tracking-wider">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">TSG Attendance Portal</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
               The Serial Griller
             </span>
           </div>
-          <p class="text-xs text-slate-400">Monthly Muster Submission &amp; Sheet Sync</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Monthly Muster Submission &amp; Sheet Sync</p>
         </div>
       </div>
 
-      <!-- Owner Sheet Setup Trigger -->
-      <div class="flex items-center gap-2">
+      <!-- Role Badge & Action Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="roleBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          Staff / Manager
+        </span>
         <button
           type="button"
-          onclick="loadDemoEntry()"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-amber-300 border border-slate-700 transition"
-          title="Fill sample data to test calculations"
+          id="ownerPortalBtn"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-xs font-bold text-amber-300 border border-amber-500/40 transition cursor-pointer"
+        >
+          <span>Owner Login</span>
+        </button>
+        <button
+          type="button"
+          id="demoTopBtn"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-amber-300 border border-slate-700 transition cursor-pointer"
         >
           <span>Test Demo</span>
         </button>
         <button
           type="button"
           id="openSetupBtn"
-          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 border border-slate-700 transition"
-          title="Configure Google Sheet Sync"
+          class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer"
         >
           <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span>Sheet Sync</span>
-          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- Opening Role Gateway Modal -->
+  <div id="roleGatewayModal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 my-6">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-extrabold text-lg">
+          TSG
+        </div>
+        <h2 class="text-lg font-extrabold text-white">TSG Attendance &amp; Payroll Gateway</h2>
+        <p class="text-xs text-slate-400">Apna role chuniye (Staff/Manager turant shuru kar sakte hain)</p>
+      </div>
+
+      <!-- Option 1: Frictionless 1-Click Staff / Manager Access -->
+      <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Staff / Manager</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">No Login Needed</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Sirf staff attendance submit karne ke liye. Month banana ya delete karna allowed nahi hai.
+        </p>
+        <button
+          type="button"
+          id="staffContinueBtn"
+          class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-sm transition cursor-pointer"
+        >
+          Continue as Staff / Manager →
+        </button>
+      </div>
+
+      <!-- Option 2: Protected Owner Login -->
+      <div class="bg-slate-950/80 border border-amber-500/30 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Owner Authorisation</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">Salary &amp; Month Admin</span>
+        </div>
+        <div class="space-y-2">
+          <input
+            type="text"
+            id="ownerUserId"
+            placeholder="User ID (Anannt)"
+            autocomplete="off"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none"
+          />
+          <input
+            type="password"
+            id="ownerPassword"
+            placeholder="Password"
+            autocomplete="off"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none"
+          />
+          <p id="ownerLoginInlineError" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/80 border border-rose-500/40 rounded-lg px-3 py-2"></p>
+        </div>
+        <button
+          type="button"
+          id="ownerLoginSubmitBtn"
+          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm transition cursor-pointer"
+        >
+          Login as Owner
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Missing Month Sheet Prompt Modal -->
+  <div id="missingMonthModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-extrabold text-base shrink-0">!</div>
+        <div>
+          <h3 class="text-base font-extrabold text-white">Sheet Maujood Nahi Hai</h3>
+          <p id="missingMonthTitle" class="text-xs text-amber-300 font-semibold"></p>
+        </div>
+      </div>
+      <p id="missingMonthBody" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+
+      <!-- Staff / Manager Actions: Strictly NO Create/Delete Month -->
+      <div id="staffMissingMonthActions" class="space-y-2.5 pt-1">
+        <button
+          type="button"
+          id="notifySeniorBtn"
+          class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+        >
+          Senior Ko Inform Karein (WhatsApp Draft)
+        </button>
+        <button
+          type="button"
+          id="closeMissingMonthStaffBtn"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition cursor-pointer"
+        >
+          Theek Hai, Band Karein
+        </button>
+      </div>
+
+      <!-- Owner Actions: Create New Month Sheet -->
+      <div id="ownerMissingMonthActions" class="hidden space-y-2.5 pt-1">
+        <button
+          type="button"
+          id="ownerCreateMissingBtn"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+        >
+          Nayi Month Sheet Banayein (Owner)
+        </button>
+        <button
+          type="button"
+          id="closeMissingMonthOwnerBtn"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Task Workspace Modal -->
+  <div id="ownerWorkspaceModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Owner Command Center • Anannt</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Task Layers — Data, Salary &amp; Months</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="logoutOwnerBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 text-xs font-semibold border border-slate-700 cursor-pointer">Logout</button>
+          <button type="button" id="closeOwnerWorkspaceBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Layer Tabs -->
+      <div class="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+        <button type="button" id="tabBtnData" class="py-2.5 px-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer">
+          1. Enter Staff Data
+        </button>
+        <button type="button" id="tabBtnSalary" class="py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+          2. Staff Salary
+        </button>
+        <button type="button" id="tabBtnMonths" class="py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+          3. Create / Delete Month
+        </button>
+      </div>
+
+      <!-- Layer 1: Enter Staff Data -->
+      <div id="ownerLayerData" class="space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+          Owner ke paas manager ki tarah attendance enter karne aur missing staff ko add karne ka poora access hai. Form par jaane ke liye niche button dabayein.
+        </p>
+        <button
+          type="button"
+          id="goAttendanceFormBtn"
+          class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition cursor-pointer"
+        >
+          Open Attendance Form →
+        </button>
+      </div>
+
+      <!-- Layer 2: Staff Salary & Shift Offer Equivalence Calculator -->
+      <div id="ownerLayerSalary" class="hidden space-y-4">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Sync Staff Basic Salary to Sheet</h4>
+            <span id="ownerSalPeriodBadge" class="text-[11px] font-semibold text-slate-400">November 2026</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <label for="ownerSalStaffSelect" class="block text-xs font-semibold text-slate-300">Select Staff (or + Add Missing Staff)</label>
+              <select id="ownerSalStaffSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-semibold text-white outline-none">
+                <option value="">-- Choose Staff --</option>
+                <option value="__NEW__">+ Add New Staff (Missing in Month)</option>
+              </select>
+              <input
+                type="text"
+                id="ownerSalStaffName"
+                placeholder="Type new staff name (e.g., SURAJ V)"
+                class="hidden w-full rounded-xl bg-slate-900 border border-amber-500/50 px-3 py-2.5 text-sm font-semibold text-white uppercase outline-none"
+              />
+            </div>
+            <div>
+              <label for="ownerSalBasic" class="block text-xs font-semibold text-slate-300 mb-2">Basic Monthly Salary (₹)</label>
+              <input type="number" id="ownerSalBasic" min="0" step="500" placeholder="e.g., 26000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-emerald-400 outline-none" />
+            </div>
+          </div>
+          <button
+            type="button"
+            id="ownerSaveSalBtn"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Save Basic Salary to Selected Month Sheet
+          </button>
+        </div>
+
+        <!-- Type 1 vs Type 2 Shift Salary Equivalence Calculator -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">Shift Offer Calculator (Type 1 ↔ Type 2)</h4>
+            <span class="text-[10px] text-slate-400">4 Mon–Thu offs/mo</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="calcType1Sal" class="block text-[11px] font-semibold text-slate-300 mb-1">Type 1 Salary (₹)</label>
+              <input type="number" id="calcType1Sal" value="26000" min="0" step="500" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-white outline-none" />
+            </div>
+            <div>
+              <label for="calcType2Sal" class="block text-[11px] font-semibold text-slate-300 mb-1">Type 2 Equivalent (₹)</label>
+              <input type="number" id="calcType2Sal" value="30204" min="0" step="500" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-amber-400 outline-none" />
+            </div>
+          </div>
+          <p id="shiftCalcSummary" class="text-[11px] text-slate-400">Type 1 (~268.57 hrs/mo) ↔ Type 2 (312.00 hrs/mo) at ₹96.81/hr.</p>
+        </div>
+      </div>
+
+      <!-- Layer 3: Auto-Duplicate Previous Month / Delete Month Sheets -->
+      <div id="ownerLayerMonths" class="hidden space-y-4">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Create Next Month (Auto-Duplicates Previous Month)</h4>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Bas Month aur Year chuniye — app apne aap pichhle mahine ki sheet ko duplicate karke naye mahine ke naam se bana dega aur saare active staff &amp; basic salary carry-forward kar dega.
+          </p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ownerTargetMonth" class="block text-xs font-semibold text-slate-300 mb-1">New Month</label>
+              <select id="ownerTargetMonth" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white outline-none"></select>
+            </div>
+            <div>
+              <label for="ownerTargetYear" class="block text-xs font-semibold text-slate-300 mb-1">Year</label>
+              <select id="ownerTargetYear" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white outline-none"></select>
+            </div>
+          </div>
+          <button type="button" id="ownerCreateMonthTabBtn" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+            + Create Month Sheet (Carry Forward Staff)
+          </button>
+        </div>
+
+        <div class="bg-rose-950/25 border border-rose-500/30 rounded-xl p-4 space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-400">Delete Old / Unwanted Month Tab</h4>
+          <p class="text-[11px] text-slate-300">Sirf Owner month tab delete kar sakta hai. Delete karne ke liye tab ka exact naam niche chuniye ya type karein.</p>
+          <input type="text" id="ownerDeleteConfirmName" placeholder="Type exact tab name to delete..." class="w-full rounded-xl bg-slate-950 border border-rose-500/40 px-3 py-2 text-xs text-white outline-none" />
+          <button type="button" id="ownerDeleteMonthTabBtn" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition cursor-pointer">
+            Delete Month Sheet Permanently
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Content Container -->
   <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
@@ -99,25 +312,27 @@
     <!-- Toast Notification Banner (Replaces alert()) -->
     <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-xl shadow-2xl border flex items-center justify-between gap-3 text-sm font-medium transition-all">
       <span id="toastMessage"></span>
-      <button type="button" onclick="hideToast()" class="text-current opacity-75 hover:opacity-100 p-1">✕</button>
+      <button type="button" id="closeToastBtn" class="text-current opacity-75 hover:opacity-100 p-1 cursor-pointer">✕</button>
     </div>
 
-    <!-- Step 1: Month, Year, Location & Dynamic Staff Selection -->
+    <!-- Attendance Entry Form -->
     <form id="attendanceForm" class="space-y-6" novalidate>
+
+      <!-- Step 1: Period, Location & Dynamic Staff Selection -->
       <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">1. Period, Location &amp; Staff</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Choose Month &amp; Year first to load active staff from that sheet</p>
+            <p class="text-xs text-slate-400 mt-0.5">Select Month, Year, Outlet &amp; Staff Name</p>
           </div>
-          <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-right">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-right shrink-0">
             <span class="block text-[10px] uppercase tracking-wider text-slate-400">Days in Month</span>
-            <span id="daysInMonthBadge" class="text-sm font-extrabold text-amber-400">31 Days</span>
+            <span id="daysInMonthBadge" class="text-sm font-extrabold text-amber-400">30 Days</span>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Month & Year Split First -->
+          <!-- Month & Year -->
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="month" class="block text-xs font-semibold text-slate-300 mb-1.5">Month <span class="text-rose-400">*</span></label>
@@ -136,8 +351,8 @@
                 <option value="August">August</option>
                 <option value="September">September</option>
                 <option value="October">October</option>
-                <option value="November">November</option>
-                <option value="December" selected>December</option>
+                <option value="November" selected>November</option>
+                <option value="December">December</option>
               </select>
             </div>
             <div>
@@ -170,52 +385,52 @@
               <option value="Khar West">Khar West</option>
             </select>
           </div>
+        </div>
 
-          <!-- Staff Name Selector + Add New Joinee Option -->
-          <div class="sm:col-span-2 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="staffSelect" class="block text-xs font-semibold text-slate-300">
-                Staff Name <span class="text-rose-400">*</span>
-              </label>
-              <div class="flex items-center gap-2">
-                <span id="staffLoadStatus" class="text-[11px] text-amber-400/90 font-medium">Select staff or "+ Add New Staff"</span>
-                <button type="button" onclick="fetchActiveStaffForPeriod(true)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">↻ Refresh</button>
-              </div>
+        <!-- Staff Name Selector + Add New Joinee Option -->
+        <!-- Staff Name Selector (Manager: Dropdown Only | Owner: Dropdown + Add Missing Staff) -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="staffSelect" class="block text-xs font-semibold text-slate-300">
+              Staff Name <span class="text-rose-400">*</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <span id="staffLoadStatus" class="text-[11px] text-amber-400/90 font-medium">Choose staff from selected month</span>
+              <button type="button" id="refreshStaffBtn" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">↻ Refresh</button>
             </div>
+          </div>
 
-            <!-- Optional Exact Sheet Tab Override (Populated automatically from Google Sheet) -->
-            <div id="sheetTabPickerWrapper" class="hidden">
-              <div class="flex items-center gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2">
-                <span class="text-[11px] text-slate-400 shrink-0">Sheet Tab:</span>
-                <select id="sheetTabSelect" class="w-full bg-transparent text-xs font-semibold text-amber-300 outline-none"></select>
-              </div>
+          <!-- Exact Sheet Tab Override (Populated when connected to Sheet) -->
+          <div id="sheetTabPickerWrapper" class="hidden">
+            <div class="flex items-center gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2">
+              <span class="text-[11px] text-slate-400 shrink-0">Sheet Tab:</span>
+              <select id="sheetTabSelect" class="w-full bg-transparent text-xs font-semibold text-amber-300 outline-none"></select>
             </div>
+          </div>
 
-            <select
-              id="staffSelect"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-4 py-3 text-sm font-semibold text-white outline-none transition"
-            >
-              <option value="">-- Choose Staff for Selected Month --</option>
-              <option value="__NEW__">+ Add New Staff (New Joinee)</option>
-            </select>
+          <select
+            id="staffSelect"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-4 py-3 text-sm font-semibold text-white outline-none transition"
+          >
+            <option value="">-- Choose Staff for Selected Month --</option>
+          </select>
 
-            <!-- Custom New Staff Name Input (Shown when '+ Add New Staff' is picked or Sheet is offline) -->
-            <div id="newStaffWrapper" class="pt-1">
-              <input
-                type="text"
-                id="staffName"
-                name="staffName"
-                placeholder="Type full staff name (e.g., SURAJ SINGH)"
-                autocomplete="off"
-                class="w-full rounded-xl bg-slate-950 border border-amber-500/50 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-4 py-3 text-sm font-semibold text-white uppercase placeholder:normal-case placeholder:font-normal placeholder:text-slate-500 outline-none transition"
-              />
-              <p class="text-[11px] text-slate-400 mt-1">New names are automatically added to this month's sheet tab for you to enter Basic salary later.</p>
-            </div>
+          <!-- Owner-Only New Staff Name Input (Strictly Hidden for Staff/Manager) -->
+          <div id="newStaffWrapper" class="hidden pt-1">
+            <input
+              type="text"
+              id="staffName"
+              name="staffName"
+              placeholder="Owner Only: Type new staff name (e.g., SURAJ V)"
+              autocomplete="off"
+              class="w-full rounded-xl bg-slate-950 border border-amber-500/50 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-4 py-3 text-sm font-semibold text-white uppercase placeholder:normal-case placeholder:font-normal placeholder:text-slate-500 outline-none transition"
+            />
+            <p class="text-[11px] text-amber-300/90 mt-1">Owner Mode: Yeh naya staff is mahine ki sheet mein add ho jayega.</p>
           </div>
         </div>
       </section>
 
-      <!-- Step 2: Attendance, Weekly Off / Encashment, OT & Fines -->
+      <!-- Step 2: Muster Card Counts & Adjustments -->
       <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
@@ -224,15 +439,15 @@
           </div>
           <button
             type="button"
-            onclick="loadDemoEntry()"
-            class="sm:hidden px-2.5 py-1.5 rounded-lg bg-slate-800 text-[11px] font-semibold text-amber-300 border border-slate-700"
+            id="demoMobileBtn"
+            class="md:hidden px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold text-amber-300 border border-slate-700 cursor-pointer"
           >
             Test Demo
           </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Weekly Off (WO) — Interdependent with Encashed Extra Pay Days -->
+          <!-- Weekly Off (WO) -->
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-3">
               <div>
@@ -240,13 +455,12 @@
                 <span class="text-[11px] text-slate-400">4 paid holidays/month baseline</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="adjustField('wo', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition">−</button>
+                <button type="button" data-adjust="wo" data-delta="-1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition cursor-pointer">−</button>
                 <input type="number" id="wo" value="4" min="0" max="31" step="0.5" class="w-14 h-10 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-bold text-white focus:border-amber-500 outline-none" />
-                <button type="button" onclick="adjustField('wo', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition">+</button>
+                <button type="button" data-adjust="wo" data-delta="1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition cursor-pointer">+</button>
               </div>
             </div>
-            <!-- Auto-calculated Encash / Extra Off Badge -->
-            <div id="woEncashBanner" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px]">
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px]">
               <span class="text-slate-400">Auto Encashed Extra Pay Days:</span>
               <span id="autoEncashBadge" class="font-bold text-emerald-400">0 days</span>
             </div>
@@ -259,9 +473,9 @@
               <span class="text-[11px] text-rose-400 font-medium">3 days deduction per day</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustField('unapprovedLeaves', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition">−</button>
+              <button type="button" data-adjust="unapprovedLeaves" data-delta="-1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition cursor-pointer">−</button>
               <input type="number" id="unapprovedLeaves" value="0" min="0" max="31" step="1" class="w-14 h-10 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-bold text-white focus:border-amber-500 outline-none" />
-              <button type="button" onclick="adjustField('unapprovedLeaves', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition">+</button>
+              <button type="button" data-adjust="unapprovedLeaves" data-delta="1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition cursor-pointer">+</button>
             </div>
           </div>
 
@@ -270,12 +484,12 @@
             <div>
               <label for="lateMarks" class="block text-sm font-semibold text-white">Late Marks</label>
               <span class="block text-[11px] text-amber-400/90 font-medium">2 late marks = 1 half day (0.5d)</span>
-              <span class="block text-[10px] text-slate-400">Late by more than 10 mins but under 30 mins</span>
+              <span class="block text-[10px] text-slate-400">Late by &gt;10 mins but &lt;30 mins</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustField('lateMarks', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition">−</button>
+              <button type="button" data-adjust="lateMarks" data-delta="-1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition cursor-pointer">−</button>
               <input type="number" id="lateMarks" value="0" min="0" max="60" step="1" class="w-14 h-10 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-bold text-white focus:border-amber-500 outline-none" />
-              <button type="button" onclick="adjustField('lateMarks', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition">+</button>
+              <button type="button" data-adjust="lateMarks" data-delta="1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition cursor-pointer">+</button>
             </div>
           </div>
 
@@ -286,9 +500,9 @@
               <span class="text-[11px] text-amber-300/90">Late coming &gt; 30 mins (0.5d each)</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustField('halfDays', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition">−</button>
+              <button type="button" data-adjust="halfDays" data-delta="-1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition cursor-pointer">−</button>
               <input type="number" id="halfDays" value="0" min="0" max="60" step="1" class="w-14 h-10 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-bold text-white focus:border-amber-500 outline-none" />
-              <button type="button" onclick="adjustField('halfDays', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition">+</button>
+              <button type="button" data-adjust="halfDays" data-delta="1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition cursor-pointer">+</button>
             </div>
           </div>
 
@@ -299,9 +513,9 @@
               <span class="text-[11px] text-rose-400 font-medium">Late coming &gt; 1 hour (1d each)</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustField('absent', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition">−</button>
+              <button type="button" data-adjust="absent" data-delta="-1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition cursor-pointer">−</button>
               <input type="number" id="absent" value="0" min="0" max="31" step="1" class="w-14 h-10 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-bold text-white focus:border-amber-500 outline-none" />
-              <button type="button" onclick="adjustField('absent', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition">+</button>
+              <button type="button" data-adjust="absent" data-delta="1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition cursor-pointer">+</button>
             </div>
           </div>
 
@@ -313,9 +527,9 @@
                 <span class="text-[11px] text-sky-400 font-medium">10 OT hours = 1 extra pay day</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="adjustField('otHours', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition">−</button>
+                <button type="button" data-adjust="otHours" data-delta="-1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-slate-200 flex items-center justify-center transition cursor-pointer">−</button>
                 <input type="number" id="otHours" value="0" min="0" max="300" step="0.5" class="w-14 h-10 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-bold text-white focus:border-amber-500 outline-none" />
-                <button type="button" onclick="adjustField('otHours', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition">+</button>
+                <button type="button" data-adjust="otHours" data-delta="1" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold text-amber-400 flex items-center justify-center transition cursor-pointer">+</button>
               </div>
             </div>
             <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px]">
@@ -352,7 +566,7 @@
             />
           </div>
 
-          <!-- Deposit Deduction Section (Uniform / Training / Other) -->
+          <!-- Deposit Deduction Section -->
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
@@ -396,14 +610,14 @@
       <section class="bg-gradient-to-br from-slate-900 to-slate-900/90 border border-amber-500/30 rounded-2xl p-5 shadow-xl space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">3. Live Attendance Summary</h2>
-          <span class="text-[11px] text-slate-400">Days &amp; Fines Only (No Salary Shown)</span>
+          <span class="text-[11px] text-slate-400">Days &amp; Fines Only (Salary Hidden)</span>
         </div>
 
         <!-- Primary KPI Tiles -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
             <span class="block text-[11px] text-slate-400">Present Days</span>
-            <span id="summaryPresent" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5 block">27</span>
+            <span id="summaryPresent" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5 block">26</span>
             <span class="text-[10px] text-slate-500">Actual Duty</span>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
@@ -413,12 +627,12 @@
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
             <span class="block text-[11px] text-slate-400">Extra Pay Days</span>
-            <span id="summaryExtraDays" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5 block">0</span>
+            <span id="summaryExtraDays" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5 block">+0</span>
             <span class="text-[10px] text-slate-500">Encash + OT</span>
           </div>
           <div class="bg-slate-950 border border-amber-500/30 rounded-xl p-3 text-center">
             <span class="block text-[11px] text-amber-300/80">Net Payable Days</span>
-            <span id="summaryPayable" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-0.5 block">31</span>
+            <span id="summaryPayable" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-0.5 block">30</span>
             <span class="text-[10px] text-slate-500">Sheet Col N</span>
           </div>
         </div>
@@ -474,81 +688,19 @@
     </form>
 
     <!-- Step 4: Output Result Card -->
-    <section id="resultSection" class="hidden bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 shadow-2xl space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">4. Ready for WhatsApp &amp; Sheet</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Formatted for TSG - Coordination group</p>
-        </div>
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          Demo Mode / URL not set - Message Ready
-        </span>
-      </div>
-
-      <!-- Mandatory Manager Instruction Alert -->
-      <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-4 flex items-start gap-3">
-        <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
-        </div>
-        <div class="text-xs sm:text-sm text-amber-100 leading-relaxed">
-          <strong class="text-amber-400 block mb-0.5">Action Required:</strong>
-          Send this message to <strong class="underline decoration-amber-400">"TSG - Coordination group"</strong> on WhatsApp and <strong>attach the photo of <span id="instructionStaffName" class="text-white">this staff's</span> physical Muster Card</strong>.
-        </div>
-      </div>
-
-      <!-- Drafted WhatsApp Message Preview -->
-      <div class="relative">
-        <textarea
-          id="whatsappOutput"
-          rows="8"
-          readonly
-          class="w-full rounded-xl bg-slate-950 border border-slate-700 p-4 font-mono text-xs sm:text-sm text-slate-100 leading-relaxed focus:outline-none resize-none"
-        ></textarea>
-      </div>
-
-      <!-- Action Buttons: Copy Only & Copy + Open WhatsApp -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button
-          type="button"
-          id="copyMsgBtn"
-          onclick="copyWhatsAppMessage(false)"
-          class="py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-white font-bold text-sm border border-slate-600 flex items-center justify-center gap-2 transition cursor-pointer"
-        >
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span id="copyBtnText">Copy Only</span>
-        </button>
-
-        <a
-          id="openWhatsappLink"
-          href="https://wa.me/"
-          target="_blank"
-          rel="noopener noreferrer"
-          onclick="copyWhatsAppMessage(true)"
-          class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
-        >
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-          </svg>
-          <span>Copy Message &amp; Open WhatsApp</span>
-        </a>
-      </div>
-    </section>
+    <section id="resultSection" class="hidden bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 shadow-2xl space-y-5"></section>
 
   </main>
 
-  <!-- Owner Setup Modal: Connect Google Sheet & Apps Script Generator -->
-  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <!-- Owner Setup Modal: Connect Google Sheet & Apps Script -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-8">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-white">Sheet Sync Setup (Owner Only)</h3>
-          <p class="text-xs text-slate-400">Sync attendance directly to <span class="text-amber-400 font-medium">accounts@theserialgriller.in</span> sheet</p>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Google Sheet Sync Setup</h3>
+          <p class="text-xs text-slate-400">Connected spreadsheet: <span class="text-amber-400 font-medium">accounts@theserialgriller.in</span></p>
         </div>
-        <button type="button" id="closeSetupBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+        <button type="button" id="closeSetupBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <!-- Web App URL Input -->
@@ -565,20 +717,20 @@
           />
           <button
             type="button"
-            onclick="saveScriptUrl()"
-            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shrink-0"
+            id="saveScriptUrlBtn"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shrink-0 cursor-pointer"
           >
             Save URL
           </button>
           <button
             type="button"
-            onclick="testScriptConnection()"
-            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition shrink-0"
+            id="testScriptUrlBtn"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition shrink-0 cursor-pointer"
           >
             Test Sync
           </button>
         </div>
-        <p id="urlStatusText" class="text-[11px] text-slate-400">Saved locally in this browser. Managers never see salary data.</p>
+        <p class="text-[11px] text-slate-400">Saved locally in this browser. Managers never see salary data.</p>
       </div>
 
       <!-- Apps Script Code Generator -->
@@ -587,8 +739,8 @@
           <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Backend Google Apps Script (`Code.gs`)</span>
           <button
             type="button"
-            onclick="copyAppsScriptCode()"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs border border-slate-700 transition"
+            id="copyScriptCodeBtn"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs border border-slate-700 transition cursor-pointer"
           >
             Copy Apps Script Code
           </button>
@@ -597,19 +749,27 @@
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var month = e &amp;&amp; e.parameter &amp;&amp; e.parameter.month ? e.parameter.month : '';
   var year = e &amp;&amp; e.parameter &amp;&amp; e.parameter.year ? e.parameter.year : '';
+  var tabParam = e &amp;&amp; e.parameter &amp;&amp; e.parameter.tab ? e.parameter.tab : '';
+  var allSheets = ss.getSheets();
+  var sheetNames = allSheets.map(function(s) { return s.getName(); });
 
   if (!month || !year) {
     return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok', message: 'TSG Attendance Endpoint Active' }))
+      .createTextOutput(JSON.stringify({ status: 'ok', message: 'TSG Attendance Endpoint Active', sheets: sheetNames }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
-  var sheet = findMonthSheet(ss, month, year);
-  var isFallback = false;
+  var sheet = tabParam ? ss.getSheetByName(tabParam) : findMonthSheet(ss, month, year);
   if (!sheet) {
-    var allSheets = ss.getSheets();
-    sheet = allSheets[allSheets.length - 1];
-    isFallback = true;
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        status: 'ok',
+        exists: false,
+        sheet: '',
+        sheets: sheetNames,
+        staff: []
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
   }
 
   var cols = detectColumns(sheet);
@@ -633,7 +793,7 @@
   }
 
   return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', sheet: sheet.getName(), isFallback: isFallback, staff: staffList }))
+    .createTextOutput(JSON.stringify({ status: 'ok', exists: true, sheet: sheet.getName(), sheets: sheetNames, staff: staffList }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -643,13 +803,47 @@ function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var allSheets = ss.getSheets();
 
-    var sheet = findMonthSheet(ss, payload.month, payload.year);
+    if (payload.action === 'createMonth') {
+      var existing = findMonthSheet(ss, payload.month, payload.year);
+      if (existing) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ status: 'success', sheet: existing.getName(), created: false }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      var template = findPreviousMonthSheet(ss, payload.month, payload.year);
+      var newSheetName = buildNextSheetName(template.getName(), payload.month, payload.year);
+      var createdSheet = template.copyTo(ss).setName(newSheetName);
+      resetAttendanceColumnsForNewMonth(createdSheet, payload.month, payload.year);
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'success', sheet: createdSheet.getName(), copiedFrom: template.getName(), created: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (payload.action === 'deleteMonth') {
+      var targetDel = payload.tabName ? ss.getSheetByName(payload.tabName) : findMonthSheet(ss, payload.month, payload.year);
+      if (!targetDel) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ status: 'error', message: 'Month sheet not found' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      if (ss.getSheets().length &lt;= 1) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ status: 'error', message: 'Cannot delete the last remaining sheet' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      var deletedName = targetDel.getName();
+      ss.deleteSheet(targetDel);
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'success', deleted: deletedName }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var sheet = payload.forcedTab ? ss.getSheetByName(payload.forcedTab) : findMonthSheet(ss, payload.month, payload.year);
     if (!sheet) {
-      var template = allSheets[allSheets.length - 1];
-      var newSheetName = 'SALARY SHEET FOR ' + String(payload.month).toUpperCase() + ' ' + payload.year;
-      sheet = template.copyTo(ss).setName(newSheetName);
+      var templateFallback = getLatestActiveRosterTemplate(ss);
+      var autoName = 'SALARY SHEET FOR ' + String(payload.month).toUpperCase() + ' ' + payload.year;
+      sheet = templateFallback.copyTo(ss).setName(autoName);
     }
 
     var cols = detectColumns(sheet);
@@ -666,43 +860,88 @@ function doPost(e) {
     }
 
     if (matchedRow === -1) {
+      if (payload.role !== 'owner') {
+        return ContentService
+          .createTextOutput(JSON.stringify({ status: 'error', message: 'Sirf Owner hi naya staff add kar sakte hain.' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
       matchedRow = lastRow + 1;
       sheet.getRange(matchedRow, cols.nameCol).setValue(targetName);
       if (cols.statusCol &gt; 0) sheet.getRange(matchedRow, cols.statusCol).setValue('ACTIVE');
     }
+function findPreviousMonthSheet(ss, targetMonth, targetYear) {
+  var months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+  var idx = months.indexOf(String(targetMonth).trim().toUpperCase());
+  var yNum = parseInt(targetYear, 10);
+  if (idx &gt;= 0 &amp;&amp; !isNaN(yNum)) {
+    var prevIdx = idx === 0 ? 11 : idx - 1;
+    var prevYear = idx === 0 ? yNum - 1 : yNum;
+    var prevSheet = findMonthSheet(ss, months[prevIdx], String(prevYear));
+    if (prevSheet) return prevSheet;
+  }
+  var sheets = ss.getSheets();
+  return sheets[sheets.length - 1];
+}
 
-    var leaveAndLateDed = (Number(payload.unapprovedLeaves) * 3) +
-                          (Number(payload.lateMarks) * 0.25) +
-                          (Number(payload.halfDays) * 0.5);
+function buildNextSheetName(templateName, targetMonth, targetYear) {
+  var monthsFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var mUpper = String(targetMonth).trim().toUpperCase();
+  var mTitle = String(targetMonth).trim();
+  var yFull = String(targetYear).trim();
+  var yShort = yFull.slice(-2);
 
-    var headerRow = cols.startRow - 1;
-    if (!sheet.getRange(headerRow, 21).getValue()) sheet.getRange(headerRow, 21).setValue('LOCATION');
-    if (!sheet.getRange(headerRow, 22).getValue()) sheet.getRange(headerRow, 22).setValue('OT HOURS');
-    if (!sheet.getRange(headerRow, 23).getValue()) sheet.getRange(headerRow, 23).setValue('FINE (INR)');
-    if (!sheet.getRange(headerRow, 24).getValue()) sheet.getRange(headerRow, 24).setValue('DEPOSIT (INR)');
+  var updated = templateName;
+  var replacedMonth = false;
+  for (var i = 0; i &lt; monthsFull.length; i++) {
+    var mf = monthsFull[i];
+    var ms = mf.substring(0, 3);
+    var reFull = new RegExp(mf, 'i');
+    var reShort = new RegExp('\\b' + ms + '\\b', 'i');
+    if (reFull.test(updated)) {
+      var isAllCaps = updated === updated.toUpperCase();
+      updated = updated.replace(reFull, isAllCaps ? mUpper : mTitle);
+      replacedMonth = true;
+      break;
+    } else if (reShort.test(updated)) {
+      var isAllCaps2 = updated === updated.toUpperCase();
+      updated = updated.replace(reShort, isAllCaps2 ? mUpper.substring(0, 3) : mTitle.substring(0, 3));
+      replacedMonth = true;
+      break;
+    }
+  }
+  if (/20[0-9]{2}/.test(updated)) {
+    updated = updated.replace(/20[0-9]{2}/, yFull);
+  } else if (/(^|[^0-9])[0-9]{2}([^0-9]|$)/.test(updated)) {
+    updated = updated.replace(/(^|[^0-9])[0-9]{2}([^0-9]|$)/, '$1' + yShort + '$2');
+  }
+  if (!replacedMonth || updated === templateName) {
+    return mTitle + ' ' + yFull;
+  }
+  return updated;
+}
 
-    sheet.getRange(matchedRow, 4).setValue(Number(payload.wo));
-    sheet.getRange(matchedRow, 6).setValue(leaveAndLateDed);
-    sheet.getRange(matchedRow, 7).setValue(Number(payload.absent));
-    sheet.getRange(matchedRow, 10).setValue(Number(payload.presentDays));
-    sheet.getRange(matchedRow, 12).setValue(Number(payload.encashDays));
-    sheet.getRange(matchedRow, 13).setValue(Number(payload.daysInMonth));
-    sheet.getRange(matchedRow, 14).setValue(Number(payload.salaryDays));
-    sheet.getRange(matchedRow, 20).setValue(Number(payload.otDays));
-    sheet.getRange(matchedRow, 21).setValue(String(payload.location));
-    sheet.getRange(matchedRow, 22).setValue(Number(payload.otHours));
-    sheet.getRange(matchedRow, 23).setValue(Number(payload.fineAmount));
-    sheet.getRange(matchedRow, 24).setValue(Number(payload.depositAmount));
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'success', row: matchedRow, sheet: sheet.getName() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
+function resetAttendanceColumnsForNewMonth(sheet, targetMonth, targetYear) {
+  var cols = detectColumns(sheet);
+  var lastRow = sheet.getLastRow();
+  if (lastRow &lt; cols.startRow) return;
+  var mIdx = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'].indexOf(String(targetMonth).trim().toUpperCase());
+  var daysInMonth = new Date(parseInt(targetYear, 10), mIdx + 1, 0).getDate();
+  var numRows = lastRow - cols.startRow + 1;
+  for (var r = 0; r &lt; numRows; r++) {
+    var rowNum = cols.startRow + r;
+    var empName = String(sheet.getRange(rowNum, cols.nameCol).getValue() || '').trim();
+    if (!empName || empName.toUpperCase() === 'EMP NAME' || empName.toUpperCase() === 'TOTAL') continue;
+    sheet.getRange(rowNum, 4).setValue(4);
+    sheet.getRange(rowNum, 6).setValue(0);
+    sheet.getRange(rowNum, 7).setValue(0);
+    sheet.getRange(rowNum, 10).setValue(daysInMonth - 4);
+    sheet.getRange(rowNum, 12).setValue(0);
+    sheet.getRange(rowNum, 13).setValue(daysInMonth);
+    sheet.getRange(rowNum, 14).setValue(daysInMonth);
+    sheet.getRange(rowNum, 20).setValue(0);
+    sheet.getRange(rowNum, 22).setValue(0);
+    sheet.getRange(rowNum, 23).setValue(0);
+    sheet.getRange(rowNum, 24).setValue(0);
   }
 }
 
@@ -745,14 +984,6 @@ function findMonthSheet(ss, month, year) {
       return sheets[i];
     }
   }
-  for (var j = sheets.length - 1; j &gt;= 0; j--) {
-    var sName2 = sheets[j].getName().toUpperCase();
-    var hasMonth2 = (sName2.indexOf(mFull) !== -1) || (new RegExp('\\b' + mShort + '\\b').test(sName2));
-    var hasOtherYear = /20[0-9]{2}/.test(sName2) &amp;&amp; sName2.indexOf(yFull) === -1;
-    if (hasMonth2 &amp;&amp; !hasOtherYear) {
-      return sheets[j];
-    }
-  }
   return null;
 }</pre>
       </div>
@@ -760,670 +991,900 @@ function findMonthSheet(ss, month, year) {
   </div>
 
   <script>
-    // Month name to 0-indexed month number map
-    const MONTH_INDEX = {
-      January: 0, February: 1, March: 2, April: 3, May: 4, June: 5,
-      July: 6, August: 7, September: 8, October: 9, November: 10, December: 11
-    };
+    (function () {
+      const MONTH_INDEX = {
+        January: 0, February: 1, March: 2, April: 3, May: 4, June: 5,
+        July: 6, August: 7, September: 8, October: 9, November: 10, December: 11
+      };
 
-    const STORAGE_KEY = 'tsg_apps_script_url';
+      const STORAGE_KEY = 'tsg_apps_script_url';
+      const ROLE_KEY = 'tsg_user_role';
+      const OWNER_USER_ID = 'anannt';
+      const OWNER_PASS = '123456';
+      const SHIFT_RATIO = 312 / ((21.4285714 - 4) * 10 + 8.5714286 * 11);
 
-    // DOM References
-    const form = document.getElementById('attendanceForm');
-    const staffSelect = document.getElementById('staffSelect');
-    const staffNameInput = document.getElementById('staffName');
-    const newStaffWrapper = document.getElementById('newStaffWrapper');
-    const staffLoadStatus = document.getElementById('staffLoadStatus');
-    const sheetTabPickerWrapper = document.getElementById('sheetTabPickerWrapper');
-    const sheetTabSelect = document.getElementById('sheetTabSelect');
-    const locationSelect = document.getElementById('location');
-    const monthSelect = document.getElementById('month');
-    const yearSelect = document.getElementById('year');
-    const daysInMonthBadge = document.getElementById('daysInMonthBadge');
-    let staffFetchSeq = 0;
+      const HINDI_MSG = {
+        ownerBlocked: 'Galat User ID ya Password! Sirf Owner hi aage badh sakte hain.',
+        missingStaff: 'Kripya pehle dropdown se Staff ka naam chuniye.',
+        copiedWhatsApp: 'WhatsApp message copy ho gaya! TSG - Coordination group mein paste karein.',
+        syncSuccess: (name) => `${name} ka data Google Salary Sheet mein save ho gaya!`,
+        syncFailed: 'Sheet se sync nahi ho paya. Apps Script URL check karein.',
+        sheetNotExist: (m, y) => `${m} ${y} ki salary sheet abhi system mein nahi bani hai.`,
+        informSeniorDrafted: (m, y) => `${m} ${y} sheet banwane ke liye Senior ko message copy ho gaya!`,
+        sheetCreated: (m, y) => `${m} ${y} ki nayi salary sheet pichhle mahine se duplicate hokar ban gayi hai!`
+      };
 
-    // Initialize default date, saved URL & staff list on load
-    window.addEventListener('DOMContentLoaded', () => {
-      initDefaultPeriod();
-      loadSavedScriptUrl();
-      fetchActiveStaffForPeriod(false);
-      recalculateAttendance();
-    });
+      // DOM References
+      const form = document.getElementById('attendanceForm');
+      const monthSelect = document.getElementById('month');
+      const yearSelect = document.getElementById('year');
+      const locationSelect = document.getElementById('location');
+      const staffSelect = document.getElementById('staffSelect');
+      const staffNameInput = document.getElementById('staffName');
+      const newStaffWrapper = document.getElementById('newStaffWrapper');
+      const ownerSalStaffSelect = document.getElementById('ownerSalStaffSelect');
+      const ownerSalStaffNameInput = document.getElementById('ownerSalStaffName');
+      const staffLoadStatus = document.getElementById('staffLoadStatus');
+      const sheetTabPickerWrapper = document.getElementById('sheetTabPickerWrapper');
+      const sheetTabSelect = document.getElementById('sheetTabSelect');
+      const daysInMonthBadge = document.getElementById('daysInMonthBadge');
 
-    function initDefaultPeriod() {
-      const now = new Date();
-      const monthNames = Object.keys(MONTH_INDEX);
-      const currentMonthName = monthNames[now.getMonth()];
-      const currentYear = String(now.getFullYear());
-      if (monthSelect.querySelector(`option[value="${currentMonthName}"]`)) {
-        monthSelect.value = currentMonthName;
-      }
-      if (yearSelect.querySelector(`option[value="${currentYear}"]`)) {
-        yearSelect.value = currentYear;
-      }
-    }
+      let currentRole = 'staff';
+      let latestFetchId = 0;
+      let lastCheckedPeriodKey = '';
+      let cachedMonthStaff = [];
 
-    // Calculate exact calendar days in selected Month & Year (handles Feb 28/29, 30, 31)
-    function getDaysInMonth(monthName, yearNum) {
-      const mIdx = MONTH_INDEX[monthName];
-      return new Date(Number(yearNum), mIdx + 1, 0).getDate();
-    }
-
-    // Fetch active staff from Google Sheet whenever Month, Year, or Sheet Tab changes
-    async function fetchActiveStaffForPeriod(useManualTab = false) {
-      const fetchId = ++latestFetchId;
-      const scriptUrl = localStorage.getItem(STORAGE_KEY) || '';
-      const month = monthSelect.value;
-      const year = yearSelect.value;
-      const chosenTab = useManualTab ? sheetTabSelect.value : '';
-
-      // Clear dropdown completely before fetching
-      staffSelect.innerHTML = `<option value="">-- Choose Staff for ${month} ${year} --</option>`;
-
-      if (!scriptUrl) {
-        sheetTabPickerWrapper.classList.add('hidden');
-        staffSelect.innerHTML += `<option value="__NEW__">+ Add / Type Staff Name</option>`;
-        staffSelect.value = '__NEW__';
-        newStaffWrapper.classList.remove('hidden');
-        staffLoadStatus.textContent = 'Connect Sheet Sync to auto-load active staff';
-        return;
+      function getDaysInMonth(monthName, yearStr) {
+        const mIdx = MONTH_INDEX[monthName];
+        if (mIdx === undefined) return 30;
+        const yNum = parseInt(yearStr, 10) || new Date().getFullYear();
+        return new Date(yNum, mIdx + 1, 0).getDate();
       }
 
-      staffLoadStatus.textContent = `Loading active staff for ${month} ${year}...`;
-      try {
-        let queryUrl = `${scriptUrl}?month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`;
-        if (chosenTab) {
-          queryUrl += `&tab=${encodeURIComponent(chosenTab)}`;
+      function initDefaultPeriod() {
+        const now = new Date();
+        let targetMonth = now.getMonth();
+        let targetYear = now.getFullYear();
+        if (now.getDate() <= 15) {
+          targetMonth -= 1;
+          if (targetMonth < 0) {
+            targetMonth = 11;
+            targetYear -= 1;
+          }
         }
-        const res = await fetch(queryUrl);
-        const data = await res.json();
+        const monthNames = Object.keys(MONTH_INDEX);
+        if (monthSelect && monthNames[targetMonth]) {
+          monthSelect.value = monthNames[targetMonth];
+        }
+        if (yearSelect) {
+          const yStr = String(targetYear);
+          if (Array.from(yearSelect.options).some(o => o.value === yStr)) {
+            yearSelect.value = yStr;
+          }
+        }
+        if (daysInMonthBadge && monthSelect && yearSelect) {
+          daysInMonthBadge.textContent = `${getDaysInMonth(monthSelect.value, yearSelect.value)} Days`;
+        }
+      }
 
-        // Ignore stale responses if user changed Month/Tab quickly
-        if (fetchId !== latestFetchId) return;
+      function showToast(msg, type = 'info') {
+        const banner = document.getElementById('toastBanner');
+        const msgEl = document.getElementById('toastMessage');
+        if (!banner || !msgEl) return;
+        msgEl.textContent = msg;
+        banner.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-xl shadow-2xl border flex items-center justify-between gap-3 text-sm font-medium transition-all';
+        if (type === 'error') {
+          banner.classList.add('bg-rose-950/95', 'border-rose-500/50', 'text-rose-100');
+        } else if (type === 'success') {
+          banner.classList.add('bg-emerald-950/95', 'border-emerald-500/50', 'text-emerald-100');
+        } else {
+          banner.classList.add('bg-slate-900/95', 'border-amber-500/50', 'text-amber-100');
+        }
+        banner.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(hideToast, 4500);
+      }
 
-        // Populate Sheet Tab selector so user can verify or switch tabs directly
-        if (data && Array.isArray(data.sheets) && data.sheets.length > 0) {
-          sheetTabPickerWrapper.classList.remove('hidden');
-          sheetTabSelect.innerHTML = '';
-          data.sheets.slice().reverse().forEach(tabName => {
+      function hideToast() {
+        const banner = document.getElementById('toastBanner');
+        if (banner) banner.classList.add('hidden');
+      }
+
+      function updateOwnerPeriodLabels() {
+        const m = monthSelect ? monthSelect.value : 'November';
+        const y = yearSelect ? yearSelect.value : '2026';
+        const salBadge = document.getElementById('ownerSalPeriodBadge');
+        if (salBadge) salBadge.textContent = `${m} ${y}`;
+
+        const targetMonthSel = document.getElementById('ownerTargetMonth');
+        const targetYearSel = document.getElementById('ownerTargetYear');
+        if (targetMonthSel && targetMonthSel.options.length === 0) {
+          Object.keys(MONTH_INDEX).forEach(mn => {
             const opt = document.createElement('option');
-            opt.value = tabName;
-            opt.textContent = tabName;
-            if (tabName === data.sheet) opt.selected = true;
-            sheetTabSelect.appendChild(opt);
+            opt.value = mn;
+            opt.textContent = mn;
+            targetMonthSel.appendChild(opt);
           });
         }
+        if (targetYearSel && targetYearSel.options.length === 0) {
+          ['2024', '2025', '2026', '2027', '2028'].forEach(yr => {
+            const opt = document.createElement('option');
+            opt.value = yr;
+            opt.textContent = yr;
+            targetYearSel.appendChild(opt);
+          });
+        }
+        if (targetMonthSel) targetMonthSel.value = m;
+        if (targetYearSel) targetYearSel.value = y;
+      }
 
-        // Rebuild dropdown cleanly from scratch
-        staffSelect.innerHTML = `<option value="">-- Choose Staff (${data.sheet || month}) --</option>`;
+      function populateStaffDropdowns(staffList) {
+        cachedMonthStaff = Array.isArray(staffList) ? [...new Set(staffList)] : [];
+        const m = monthSelect.value;
+        const y = yearSelect.value;
 
-        const uniqueStaff = Array.isArray(data.staff) ? [...new Set(data.staff)] : [];
-        if (uniqueStaff.length > 0) {
-          uniqueStaff.forEach(name => {
+        // Main Attendance Form Dropdown
+        if (staffSelect) {
+          const prevVal = staffSelect.value;
+          staffSelect.innerHTML = `<option value="">-- Choose Staff for ${m} ${y} --</option>`;
+          cachedMonthStaff.forEach(name => {
             const opt = document.createElement('option');
             opt.value = name;
             opt.textContent = name;
             staffSelect.appendChild(opt);
           });
-          staffLoadStatus.textContent = `${uniqueStaff.length} active staff loaded`;
-        } else {
-          staffLoadStatus.textContent = 'No staff rows found in this tab';
+          // Only Owner gets "+ Add New Staff" option
+          if (currentRole === 'owner') {
+            const newOpt = document.createElement('option');
+            newOpt.value = '__NEW__';
+            newOpt.textContent = '+ Add New Staff (Missing in Month)';
+            staffSelect.appendChild(newOpt);
+          }
+          if (prevVal && Array.from(staffSelect.options).some(o => o.value === prevVal)) {
+            staffSelect.value = prevVal;
+          } else {
+            staffSelect.value = '';
+            if (staffNameInput) staffNameInput.value = '';
+            if (newStaffWrapper) newStaffWrapper.classList.add('hidden');
+          }
         }
-      } catch (err) {
-        if (fetchId !== latestFetchId) return;
-        staffLoadStatus.textContent = 'Offline / Type staff name below';
-      } finally {
-        if (fetchId !== latestFetchId) return;
-        const addOpt = document.createElement('option');
-        addOpt.value = '__NEW__';
-        addOpt.textContent = '+ Add New Staff (New Joinee)';
-        staffSelect.appendChild(addOpt);
 
-        if (staffSelect.options.length === 2) {
-          staffSelect.value = '__NEW__';
-          newStaffWrapper.classList.remove('hidden');
-        } else {
-          newStaffWrapper.classList.add('hidden');
-        }
-      }
-    }
-
-    sheetTabSelect.addEventListener('change', () => {
-      fetchActiveStaffForPeriod(true);
-    });
-
-    function initDefaultPeriod() {
-      const now = new Date();
-      const monthNames = Object.keys(MONTH_INDEX);
-      const currentMonthName = monthNames[now.getMonth()];
-      const currentYear = String(now.getFullYear());
-      if (monthSelect.querySelector(`option[value="${currentMonthName}"]`)) {
-        monthSelect.value = currentMonthName;
-      }
-      if (yearSelect.querySelector(`option[value="${currentYear}"]`)) {
-        yearSelect.value = currentYear;
-      }
-    }
-
-    // Calculate exact calendar days in selected Month & Year (handles Feb 28/29, 30, 31)
-    function getDaysInMonth(monthName, yearNum) {
-      const mIdx = MONTH_INDEX[monthName];
-      return new Date(Number(yearNum), mIdx + 1, 0).getDate();
-    }
-
-    // Fetch active staff from Google Sheet whenever Month or Year changes
-    async function fetchActiveStaffForPeriod() {
-      const seq = ++staffFetchSeq;
-      const scriptUrl = localStorage.getItem(STORAGE_KEY) || '';
-      const month = monthSelect.value;
-      const year = yearSelect.value;
-
-      // Reset dropdown options cleanly
-      staffSelect.innerHTML = `<option value="">-- Choose Staff for ${month} ${year} --</option>`;
-
-      if (!scriptUrl) {
-        staffSelect.innerHTML += `<option value="__NEW__">+ Add / Type Staff Name</option>`;
-        staffSelect.value = '__NEW__';
-        newStaffWrapper.classList.remove('hidden');
-        staffLoadStatus.textContent = 'Connect Sheet Sync to auto-load active staff';
-        return;
-      }
-
-      staffLoadStatus.textContent = `Loading active staff for ${month} ${year}...`;
-      try {
-        const queryUrl = `${scriptUrl}?month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`;
-        const res = await fetch(queryUrl);
-        const data = await res.json();
-        if (seq !== staffFetchSeq) return;
-
-        // Re-clear right before populating to guarantee zero duplicates
-        staffSelect.innerHTML = `<option value="">-- Choose Staff for ${month} ${year} --</option>`;
-
-        if (data && Array.isArray(data.staff) && data.staff.length > 0) {
-          const seen = new Set();
-          data.staff.forEach(rawName => {
-            const clean = String(rawName || '').trim().toUpperCase();
-            if (!clean || seen.has(clean)) return;
-            seen.add(clean);
+        // Owner Staff Salary Dropdown (Always has "+ Add New Staff")
+        if (ownerSalStaffSelect) {
+          const prevOwnerVal = ownerSalStaffSelect.value;
+          ownerSalStaffSelect.innerHTML = `<option value="">-- Choose Staff for ${m} ${y} --</option>`;
+          cachedMonthStaff.forEach(name => {
             const opt = document.createElement('option');
-            opt.value = clean;
-            opt.textContent = clean;
-            staffSelect.appendChild(opt);
+            opt.value = name;
+            opt.textContent = name;
+            ownerSalStaffSelect.appendChild(opt);
           });
-          staffLoadStatus.textContent = `${seen.size} active staff loaded from "${data.sheet}"`;
-        } else {
-          staffLoadStatus.textContent = 'No existing rows found — add staff below';
-        }
-      } catch (err) {
-        if (seq !== staffFetchSeq) return;
-        staffLoadStatus.textContent = 'Offline / Type staff name below';
-      } finally {
-        if (seq !== staffFetchSeq) return;
-        const addOpt = document.createElement('option');
-        addOpt.value = '__NEW__';
-        addOpt.textContent = '+ Add New Staff (New Joinee)';
-        staffSelect.appendChild(addOpt);
+          const newOpt2 = document.createElement('option');
+          newOpt2.value = '__NEW__';
+          newOpt2.textContent = '+ Add New Staff (Missing in Month)';
+          ownerSalStaffSelect.appendChild(newOpt2);
 
-        if (staffSelect.options.length === 2) {
+          if (prevOwnerVal && Array.from(ownerSalStaffSelect.options).some(o => o.value === prevOwnerVal)) {
+            ownerSalStaffSelect.value = prevOwnerVal;
+          } else {
+            ownerSalStaffSelect.value = '';
+            if (ownerSalStaffNameInput) {
+              ownerSalStaffNameInput.value = '';
+              ownerSalStaffNameInput.classList.add('hidden');
+            }
+          }
+        }
+      }
+
+      function applyRoleUI(role) {
+        currentRole = role === 'owner' ? 'owner' : 'staff';
+        try { sessionStorage.setItem(ROLE_KEY, currentRole); } catch (_) {}
+
+        const gateway = document.getElementById('roleGatewayModal');
+        if (gateway) gateway.classList.add('hidden');
+
+        const roleBadge = document.getElementById('roleBadge');
+        const ownerBtn = document.getElementById('ownerPortalBtn');
+        const setupBtn = document.getElementById('openSetupBtn');
+        const staffMissingActions = document.getElementById('staffMissingMonthActions');
+        const ownerMissingActions = document.getElementById('ownerMissingMonthActions');
+
+        if (currentRole === 'owner') {
+          if (roleBadge) {
+            roleBadge.textContent = 'Owner • Anannt';
+            roleBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          }
+          if (ownerBtn) ownerBtn.innerHTML = '<span>Owner Workspace</span>';
+          if (setupBtn) {
+            setupBtn.classList.remove('hidden');
+            setupBtn.classList.add('inline-flex');
+          }
+          if (staffMissingActions) staffMissingActions.classList.add('hidden');
+          if (ownerMissingActions) ownerMissingActions.classList.remove('hidden');
+        } else {
+          if (roleBadge) {
+            roleBadge.textContent = 'Staff / Manager';
+            roleBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          }
+          if (ownerBtn) ownerBtn.innerHTML = '<span>Owner Login</span>';
+          if (setupBtn) {
+            setupBtn.classList.add('hidden');
+            setupBtn.classList.remove('inline-flex');
+          }
+          if (staffMissingActions) staffMissingActions.classList.remove('hidden');
+          if (ownerMissingActions) ownerMissingActions.classList.add('hidden');
+          if (newStaffWrapper) newStaffWrapper.classList.add('hidden');
+        }
+        populateStaffDropdowns(cachedMonthStaff);
+        updateOwnerPeriodLabels();
+      }
+
+      function enterAsStaffManager() {
+        const errBox = document.getElementById('ownerLoginInlineError');
+        if (errBox) errBox.classList.add('hidden');
+        applyRoleUI('staff');
+        showToast('Staff / Manager mode active. Attendance submit karein.', 'success');
+        fetchActiveStaffForPeriod(false);
+      }
+
+      function verifyOwnerLogin() {
+        const uid = String(document.getElementById('ownerUserId')?.value || '').trim().toLowerCase();
+        const pwd = String(document.getElementById('ownerPassword')?.value || '').trim();
+        const errBox = document.getElementById('ownerLoginInlineError');
+        if (uid === OWNER_USER_ID && pwd === OWNER_PASS) {
+          if (errBox) errBox.classList.add('hidden');
+          applyRoleUI('owner');
+          showToast('Swagat hai Anannt! Owner controls unlocked.', 'success');
+          openOwnerWorkspace();
+          fetchActiveStaffForPeriod(false);
+        } else {
+          if (errBox) {
+            errBox.textContent = HINDI_MSG.ownerBlocked;
+            errBox.classList.remove('hidden');
+          }
+          showToast(HINDI_MSG.ownerBlocked, 'error');
+        }
+      }
+
+      function openOwnerWorkspace() {
+        if (currentRole !== 'owner') {
+          const gateway = document.getElementById('roleGatewayModal');
+          if (gateway) gateway.classList.remove('hidden');
+          return;
+        }
+        updateOwnerPeriodLabels();
+        const modal = document.getElementById('ownerWorkspaceModal');
+        if (modal) modal.classList.remove('hidden');
+        switchOwnerLayer('data');
+      }
+
+      function closeOwnerWorkspace() {
+        const modal = document.getElementById('ownerWorkspaceModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function logoutOwner() {
+        closeOwnerWorkspace();
+        applyRoleUI('staff');
+        const pwdInput = document.getElementById('ownerPassword');
+        if (pwdInput) pwdInput.value = '';
+        showToast('Owner logout ho gaya. Ab Staff / Manager mode active hai.', 'info');
+      }
+
+      function switchOwnerLayer(layer) {
+        ['data', 'salary', 'months'].forEach(l => {
+          const panel = document.getElementById('ownerLayer' + l.charAt(0).toUpperCase() + l.slice(1));
+          const btn = document.getElementById('tabBtn' + l.charAt(0).toUpperCase() + l.slice(1));
+          if (panel) panel.classList.toggle('hidden', l !== layer);
+          if (btn) {
+            btn.className = l === layer
+              ? 'py-2.5 px-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition cursor-pointer'
+              : 'py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
+          }
+        });
+      }
+
+      function syncShiftCalculator(source) {
+        const t1El = document.getElementById('calcType1Sal');
+        const t2El = document.getElementById('calcType2Sal');
+        const sumEl = document.getElementById('shiftCalcSummary');
+        if (!t1El || !t2El) return;
+        if (source === 't1') {
+          const t1 = parseFloat(t1El.value) || 0;
+          const t2 = Math.round(t1 * SHIFT_RATIO);
+          t2El.value = t2;
+          if (sumEl) {
+            const hrRate = (t1 / 268.5714).toFixed(2);
+            sumEl.textContent = `Type 1 (~268.57 hrs/mo) ↔ Type 2 (312.00 hrs/mo) at ₹${hrRate}/hr.`;
+          }
+        } else {
+          const t2 = parseFloat(t2El.value) || 0;
+          const t1 = Math.round(t2 / SHIFT_RATIO);
+          t1El.value = t1;
+          if (sumEl) {
+            const hrRate = (t2 / 312).toFixed(2);
+            sumEl.textContent = `Type 1 (~268.57 hrs/mo) ↔ Type 2 (312.00 hrs/mo) at ₹${hrRate}/hr.`;
+          }
+        }
+      }
+
+      function getScriptUrl() {
+        try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (_) { return ''; }
+      }
+
+      function updateConnectionStatus(connected) {
+        const dot = document.getElementById('connectionDot');
+        if (dot) {
+          dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-500';
+        }
+      }
+
+      function saveScriptUrl() {
+        const inp = document.getElementById('appsScriptUrl');
+        const url = String(inp?.value || '').trim();
+        try { localStorage.setItem(STORAGE_KEY, url); } catch (_) {}
+        updateConnectionStatus(Boolean(url));
+        showToast(url ? 'Google Sheet Sync URL save ho gaya!' : 'Sheet Sync URL clear kar diya gaya.', 'success');
+        if (url) fetchActiveStaffForPeriod(false);
+      }
+
+      async function testScriptConnection() {
+        const url = getScriptUrl();
+        if (!url) {
+          showToast('Pehle Apps Script Web App URL paste aur Save karein.', 'error');
+          return;
+        }
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.status === 'ok') {
+            updateConnectionStatus(true);
+            showToast(`Connected! Sheet tabs: ${(data.sheets || []).length}`, 'success');
+          } else {
+            showToast('Unexpected response from Google Sheet.', 'error');
+          }
+        } catch (err) {
+          showToast(HINDI_MSG.syncFailed, 'error');
+        }
+      }
+
+      function copyAppsScriptCode() {
+        const code = document.getElementById('appsScriptSnippet')?.textContent || '';
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Code.gs script copy ho gaya!', 'success');
+      }
+
+      function openMissingMonthModal(month, year) {
+        const modal = document.getElementById('missingMonthModal');
+        const title = document.getElementById('missingMonthTitle');
+        const body = document.getElementById('missingMonthBody');
+        if (!modal) return;
+        if (title) title.textContent = `${month} ${year}`;
+        if (body) {
+          body.textContent = currentRole === 'owner'
+            ? `${month} ${year} ki salary sheet abhi spreadsheet mein maujood nahi hai. Kya aap abhi nayi sheet banana chahte hain?`
+            : `${HINDI_MSG.sheetNotExist(month, year)} Kripya Senior / Owner ko inform karein taaki woh ${month} ${year} ki sheet banayein.`;
+        }
+        modal.classList.remove('hidden');
+      }
+
+      function closeMissingMonthModal() {
+        const modal = document.getElementById('missingMonthModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function notifySeniorForMissingMonth() {
+        const m = monthSelect.value;
+        const y = yearSelect.value;
+        const loc = locationSelect.value;
+        const msg = `Namaste Sir, ${m} ${y} (${loc}) ki Salary Sheet abhi Google Spreadsheet mein bani nahi hai. Kripya ${m} ${y} ki sheet create kar dein taaki attendance submit ki ja sake.`;
+        const ta = document.createElement('textarea');
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        closeMissingMonthModal();
+        showToast(HINDI_MSG.informSeniorDrafted(m, y), 'success');
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+
+      async function executeOwnerPost(payload, successMsg) {
+        const url = getScriptUrl();
+        if (!url) {
+          showToast('Pehle Sheet Sync mein Apps Script URL connect karein.', 'error');
+          return;
+        }
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data && data.status === 'success') {
+            showToast(successMsg, 'success');
+          } else {
+            showToast(data?.message || 'Operation failed.', 'error');
+          }
+        } catch (err) {
+          showToast(HINDI_MSG.syncFailed, 'error');
+        }
+      }
+
+      async function ownerMonthAction(actionType) {
+        if (currentRole !== 'owner') {
+          showToast(HINDI_MSG.ownerBlocked, 'error');
+          return;
+        }
+        const m = document.getElementById('ownerTargetMonth')?.value || monthSelect.value;
+        const y = document.getElementById('ownerTargetYear')?.value || yearSelect.value;
+
+        if (actionType === 'deleteMonth') {
+          const confirmTxt = String(document.getElementById('ownerDeleteConfirmName')?.value || '').trim();
+          if (!confirmTxt) {
+            showToast('Delete karne ke liye pehle tab ka naam box mein likhein.', 'error');
+            return;
+          }
+          await executeOwnerPost({ action: 'deleteMonth', month: m, year: y, tabName: confirmTxt }, `${confirmTxt} sheet deleted.`);
+        } else {
+          await executeOwnerPost({ action: 'createMonth', month: m, year: y }, HINDI_MSG.sheetCreated(m, y));
+          monthSelect.value = m;
+          yearSelect.value = y;
+        }
+        fetchActiveStaffForPeriod(false);
+      }
+
+      async function ownerSaveStaffSalary() {
+        if (currentRole !== 'owner') {
+          showToast(HINDI_MSG.ownerBlocked, 'error');
+          return;
+        }
+        const chosen = ownerSalStaffSelect ? ownerSalStaffSelect.value : '';
+        const staffName = (chosen && chosen !== '__NEW__' ? chosen : ownerSalStaffNameInput?.value || '').trim().toUpperCase();
+        const basicSalary = parseFloat(document.getElementById('ownerSalBasic')?.value || '0');
+        if (!staffName || basicSalary <= 0) {
+          showToast('Staff chuniye aur valid Basic salary daalein.', 'error');
+          return;
+        }
+        const m = monthSelect.value;
+        const y = yearSelect.value;
+        await executeOwnerPost({
+          action: 'setSalary',
+          role: 'owner',
+          month: m,
+          year: y,
+          staffName,
+          basicSalary,
+          daysInMonth: getDaysInMonth(m, y)
+        }, `${staffName} ki Basic salary ₹${basicSalary} save ho gayi.`);
+        fetchActiveStaffForPeriod(false);
+      }
+
+      async function fetchActiveStaffForPeriod(forcePrompt = false) {
+        const m = monthSelect.value;
+        const y = yearSelect.value;
+        const days = getDaysInMonth(m, y);
+        if (daysInMonthBadge) daysInMonthBadge.textContent = `${days} Days`;
+        updateOwnerPeriodLabels();
+        recalculateSummary();
+
+        const url = getScriptUrl();
+        if (!url) {
+          populateStaffDropdowns([]);
+          staffLoadStatus.textContent = 'Sheet Sync URL not connected (Owner can connect in Sheet Sync)';
+          return;
+        }
+
+        const fetchId = ++latestFetchId;
+        staffLoadStatus.textContent = `Loading ${m} ${y}...`;
+        try {
+          const queryUrl = `${url}?month=${encodeURIComponent(m)}&year=${encodeURIComponent(y)}`;
+          const res = await fetch(queryUrl);
+          const data = await res.json();
+          if (fetchId !== latestFetchId) return;
+
+          if (data && Array.isArray(data.sheets) && data.sheets.length > 0 && sheetTabSelect) {
+            sheetTabPickerWrapper.classList.remove('hidden');
+            sheetTabSelect.innerHTML = '';
+            data.sheets.forEach(tab => {
+              const opt = document.createElement('option');
+              opt.value = tab;
+              opt.textContent = tab;
+              if (data.sheet && tab === data.sheet) opt.selected = true;
+              sheetTabSelect.appendChild(opt);
+            });
+          }
+
+          if (data && data.exists === false) {
+            populateStaffDropdowns([]);
+            staffSelect.innerHTML = `<option value="">-- ${m} ${y} Sheet Not Created Yet --</option>`;
+            if (currentRole === 'owner') {
+              const newOpt = document.createElement('option');
+              newOpt.value = '__NEW__';
+              newOpt.textContent = '+ Add New Staff (Missing in Month)';
+              staffSelect.appendChild(newOpt);
+            }
+            staffLoadStatus.textContent = `${m} ${y} sheet nahi mili!`;
+            const periodKey = `${m}-${y}`;
+            if (forcePrompt || lastCheckedPeriodKey !== periodKey) {
+              lastCheckedPeriodKey = periodKey;
+              openMissingMonthModal(m, y);
+            }
+            return;
+          }
+
+          populateStaffDropdowns(data.staff || []);
+          staffLoadStatus.textContent = `${cachedMonthStaff.length} active staff loaded from "${data.sheet}"`;
+        } catch (err) {
+          if (fetchId === latestFetchId) {
+            staffLoadStatus.textContent = 'Could not fetch staff list (check Sheet Sync)';
+          }
+        }
+      }
+
+      function adjustField(id, delta) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const min = parseFloat(el.min || '0');
+        const max = parseFloat(el.max || '999');
+        const cur = parseFloat(el.value || '0') || 0;
+        const next = Math.min(max, Math.max(min, Math.round((cur + delta) * 10) / 10));
+        el.value = next;
+        recalculateSummary();
+      }
+
+      function getComputedAttendance() {
+        const m = monthSelect.value;
+        const y = yearSelect.value;
+        const daysInMonth = getDaysInMonth(m, y);
+        const location = locationSelect.value;
+        const chosenDrop = staffSelect.value;
+        let staffName = '';
+        if (chosenDrop && chosenDrop !== '__NEW__') {
+          staffName = chosenDrop.trim().toUpperCase();
+        } else if (currentRole === 'owner' && chosenDrop === '__NEW__') {
+          staffName = staffNameInput.value.trim().toUpperCase();
+        }
+
+        const wo = Math.max(0, parseFloat(document.getElementById('wo').value) || 0);
+        const unapprovedLeaves = Math.max(0, parseFloat(document.getElementById('unapprovedLeaves').value) || 0);
+        const lateMarks = Math.max(0, parseFloat(document.getElementById('lateMarks').value) || 0);
+        const halfDays = Math.max(0, parseFloat(document.getElementById('halfDays').value) || 0);
+        const absent = Math.max(0, parseFloat(document.getElementById('absent').value) || 0);
+        const otHours = Math.max(0, parseFloat(document.getElementById('otHours').value) || 0);
+        const fineAmount = Math.max(0, parseFloat(document.getElementById('fineAmount').value) || 0);
+        const fineReason = (document.getElementById('fineReason').value || '').trim();
+        const depositAmount = Math.max(0, parseFloat(document.getElementById('depositAmount').value) || 0);
+        const depositType = document.getElementById('depositType').value;
+        const depositNote = (document.getElementById('depositNote').value || '').trim();
+
+        const encashDays = Math.max(0, 4 - wo);
+        const extraWoTaken = Math.max(0, wo - 4);
+        const leaveDed = unapprovedLeaves * 3;
+        const lateHalfDays = Math.floor(lateMarks / 2);
+        const lateDed = lateHalfDays * 0.5;
+        const halfDayDed = halfDays * 0.5;
+        const absentDed = absent * 1;
+        const totalDeductions = extraWoTaken + leaveDed + lateDed + halfDayDed + absentDed;
+
+        const otDays = Math.round((otHours / 10) * 100) / 100;
+        const extraPayDays = Math.round((encashDays + otDays) * 100) / 100;
+        const presentDays = Math.max(0, Math.round((daysInMonth - wo - absent - unapprovedLeaves - (halfDays * 0.5)) * 100) / 100);
+        const salaryDays = Math.max(0, Math.round((daysInMonth - totalDeductions + extraPayDays) * 100) / 100);
+
+        return {
+          month: m, year: y, daysInMonth, location, staffName,
+          wo, encashDays, extraWoTaken,
+          unapprovedLeaves, leaveDed,
+          lateMarks, lateHalfDays, lateDed,
+          halfDays, halfDayDed,
+          absent, absentDed,
+          totalDeductions,
+          otHours, otDays, extraPayDays,
+          presentDays, salaryDays,
+          fineAmount, fineReason,
+          depositAmount, depositType, depositNote
+        };
+      }
+
+      function recalculateSummary() {
+        const d = getComputedAttendance();
+        document.getElementById('autoEncashBadge').textContent = `${d.encashDays} days`;
+        document.getElementById('autoOtDaysBadge').textContent = `+${d.otDays} days`;
+        document.getElementById('summaryPresent').textContent = d.presentDays;
+        document.getElementById('summaryDeduction').textContent = d.totalDeductions;
+        document.getElementById('summaryExtraDays').textContent = `+${d.extraPayDays}`;
+        document.getElementById('summaryPayable').textContent = d.salaryDays;
+
+        document.getElementById('brkWoCount').textContent = d.wo;
+        document.getElementById('brkWoEffect').textContent = d.extraWoTaken > 0
+          ? `-${d.extraWoTaken} extra off ded`
+          : `+${d.encashDays} encash days`;
+        document.getElementById('brkLeaveCount').textContent = d.unapprovedLeaves;
+        document.getElementById('brkLeaveDed').textContent = `${d.leaveDed} days`;
+        document.getElementById('brkLateCount').textContent = d.lateMarks;
+        document.getElementById('brkLateHalf').textContent = d.lateHalfDays;
+        document.getElementById('brkLateDed').textContent = `${d.lateDed} days`;
+        document.getElementById('brkHalfCount').textContent = d.halfDays;
+        document.getElementById('brkHalfDed').textContent = `${d.halfDayDed} days`;
+        document.getElementById('brkAbsentCount').textContent = d.absent;
+        document.getElementById('brkAbsentDed').textContent = `${d.absentDed} days`;
+        document.getElementById('brkOtHrs').textContent = d.otHours;
+        document.getElementById('brkOtDays').textContent = `+${d.otDays} days`;
+        document.getElementById('brkFineAmt').textContent = `₹${d.fineAmount}`;
+        document.getElementById('brkDepositType').textContent = d.depositType;
+        document.getElementById('brkDepositAmt').textContent = `₹${d.depositAmount}`;
+      }
+
+      function buildWhatsAppDraft(d) {
+        const fineLine = d.fineAmount > 0 ? `₹${d.fineAmount}${d.fineReason ? ' (' + d.fineReason + ')' : ''}` : '-';
+        const depLine = d.depositAmount > 0 ? `₹${d.depositAmount} (${d.depositType}${d.depositNote ? ' - ' + d.depositNote : ''})` : '-';
+        return [
+          `1. Name - ${d.staffName}`,
+          `2. Location & Period - ${d.location} (${d.month} ${d.year})`,
+          `3. Number of days in Month - ${d.daysInMonth}`,
+          `4. Present Days - ${d.presentDays}`,
+          `5. Absent Days - ${d.absent} DAYS`,
+          `6. Weekly Off (WO) - ${d.wo} DAYS (Encash: ${d.encashDays} DAYS)`,
+          `7. Unapproved Leaves - ${d.unapprovedLeaves} (${d.leaveDed}d ded)`,
+          `8. Late Marks / Half Days - ${d.lateMarks} Late / ${d.halfDays} Half Day`,
+          `9. OT Hours - ${d.otHours > 0 ? d.otHours + ' hrs (+' + d.otDays + 'd)' : '-'}`,
+          `10. Fine - ${fineLine}`,
+          `11. Deposit Deduction - ${depLine}`,
+          `12. Net Payable Days - ${d.salaryDays} DAYS`,
+          ``,
+          `📌 Please attach ${d.staffName}'s Muster Card photo & send in "TSG - Coordination group".`
+        ].join('\n');
+      }
+
+      function loadDemoEntry() {
+        if (cachedMonthStaff.length > 0) {
+          staffSelect.value = cachedMonthStaff[0];
+          staffNameInput.value = cachedMonthStaff[0];
+          newStaffWrapper.classList.add('hidden');
+        } else if (currentRole === 'owner') {
           staffSelect.value = '__NEW__';
           newStaffWrapper.classList.remove('hidden');
-        } else {
-          newStaffWrapper.classList.add('hidden');
+          staffNameInput.value = 'SURAJ V';
         }
-      }
-    }
-
-    // Sync Staff Dropdown selection with Staff Name input
-    staffSelect.addEventListener('change', () => {
-      if (staffSelect.value === '__NEW__') {
-        newStaffWrapper.classList.remove('hidden');
-        staffNameInput.value = '';
-        staffNameInput.focus();
-      } else if (staffSelect.value) {
-        newStaffWrapper.classList.add('hidden');
-        staffNameInput.value = staffSelect.value.toUpperCase();
-      } else {
-        newStaffWrapper.classList.add('hidden');
-        staffNameInput.value = '';
-      }
-      updateDraftIfVisible();
-    });
-
-    // Stepper +/- button handler
-    function adjustField(id, delta) {
-      const input = document.getElementById(id);
-      const current = parseFloat(input.value) || 0;
-      const next = Math.max(0, Math.round((current + delta) * 100) / 100);
-      input.value = next;
-      recalculateAttendance();
-    }
-
-    // Format numbers cleanly (e.g., 26 instead of 26.00, 25.5 instead of 25.50)
-    function fmtNum(val) {
-      return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(2)));
-    }
-
-    // Core calculation logic (strictly attendance days & fines, zero salary figures)
-    function computeAttendanceMetrics() {
-      const month = monthSelect.value;
-      const year = yearSelect.value;
-      const daysInMonth = getDaysInMonth(month, year);
-
-      const wo = Math.max(0, parseFloat(document.getElementById('wo').value) || 0);
-      const unapprovedLeaves = Math.max(0, parseFloat(document.getElementById('unapprovedLeaves').value) || 0);
-      const lateMarks = Math.max(0, parseFloat(document.getElementById('lateMarks').value) || 0);
-      const halfDays = Math.max(0, parseFloat(document.getElementById('halfDays').value) || 0);
-      const absent = Math.max(0, parseFloat(document.getElementById('absent').value) || 0);
-      const otHours = Math.max(0, parseFloat(document.getElementById('otHours').value) || 0);
-      const fineAmount = Math.max(0, parseFloat(document.getElementById('fineAmount').value) || 0);
-      const fineReason = document.getElementById('fineReason').value.trim();
-      const depositAmount = Math.max(0, parseFloat(document.getElementById('depositAmount').value) || 0);
-      const depositType = document.getElementById('depositType').value;
-      const depositNote = document.getElementById('depositNote').value.trim();
-
-      // Interdependent Weekly Off (4 baseline) <-> Encashed Extra Pay Days
-      const encashDays = Math.max(0, 4 - wo);
-      const extraWoTaken = Math.max(0, wo - 4);
-
-      // Deduction equivalencies
-      const leaveDedDays = unapprovedLeaves * 3;
-      const lateHalfDayEquiv = lateMarks * 0.5; // 2 late marks = 1 half day
-      const lateDedDays = lateMarks * 0.25;     // 1 half day = 0.5 day deduction => 1 late mark = 0.25 day
-      const halfDayDedDays = halfDays * 0.5;    // Late > 30 mins
-      const absentDedDays = absent * 1;         // Late > 1 hour
-
-      // OT in hours: 10 hours = 1 extra pay day
-      const otDays = Math.round((otHours / 10) * 100) / 100;
-
-      const totalDeductionDays = leaveDedDays + lateDedDays + halfDayDedDays + absentDedDays + extraWoTaken;
-      const extraPayDays = encashDays + otDays;
-
-      // Actual physical days worked on floor
-      const presentDays = Math.max(0, daysInMonth - wo - (leaveDedDays + lateDedDays + halfDayDedDays + absentDedDays));
-      // Net Payable Days for Sheet Column N (includes 4 paid holidays + encashment + OT days - deductions)
-      const salaryDays = Math.max(0, daysInMonth - totalDeductionDays + extraPayDays);
-
-      const resolvedName = (staffSelect.value && staffSelect.value !== '__NEW__')
-        ? staffSelect.value.trim().toUpperCase()
-        : staffNameInput.value.trim().toUpperCase();
-
-      return {
-        staffName: resolvedName,
-        location: locationSelect.value,
-        month,
-        year,
-        daysInMonth,
-        wo,
-        encashDays,
-        extraWoTaken,
-        unapprovedLeaves,
-        leaveDedDays,
-        lateMarks,
-        lateHalfDayEquiv,
-        lateDedDays,
-        halfDays,
-        halfDayDedDays,
-        absent,
-        absentDedDays,
-        otHours,
-        otDays,
-        fineAmount,
-        fineReason,
-        depositAmount,
-        depositType,
-        depositNote,
-        totalDeductionDays,
-        extraPayDays,
-        presentDays,
-        salaryDays
-      };
-    }
-
-    // Update live UI counters and breakdown
-    function recalculateAttendance() {
-      const m = computeAttendanceMetrics();
-
-      daysInMonthBadge.textContent = `${m.daysInMonth} Days`;
-
-      // Auto Encash / Extra WO feedback badge
-      const autoEncashBadge = document.getElementById('autoEncashBadge');
-      if (m.encashDays > 0) {
-        autoEncashBadge.textContent = `+${fmtNum(m.encashDays)} extra pay days`;
-        autoEncashBadge.className = 'font-bold text-emerald-400';
-      } else if (m.extraWoTaken > 0) {
-        autoEncashBadge.textContent = `0 encash (${fmtNum(m.extraWoTaken)} excess WO deducted)`;
-        autoEncashBadge.className = 'font-bold text-rose-400';
-      } else {
-        autoEncashBadge.textContent = '0 days (All 4 offs taken)';
-        autoEncashBadge.className = 'font-bold text-slate-300';
+        document.getElementById('wo').value = 3;
+        document.getElementById('unapprovedLeaves').value = 0;
+        document.getElementById('lateMarks').value = 2;
+        document.getElementById('halfDays').value = 1;
+        document.getElementById('absent').value = 1;
+        document.getElementById('otHours').value = 15;
+        document.getElementById('fineAmount').value = 200;
+        document.getElementById('fineReason').value = 'Uniform';
+        document.getElementById('depositAmount').value = 500;
+        recalculateSummary();
+        showToast('Demo attendance loaded!', 'info');
       }
 
-      document.getElementById('autoOtDaysBadge').textContent = `+${fmtNum(m.otDays)} days`;
+      // Bind All Interactive Event Listeners
+      document.getElementById('staffContinueBtn').addEventListener('click', enterAsStaffManager);
+      document.getElementById('ownerLoginSubmitBtn').addEventListener('click', verifyOwnerLogin);
+      document.getElementById('ownerPassword').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyOwnerLogin();
+        }
+      });
+      document.getElementById('ownerUserId').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('ownerPassword').focus();
+        }
+      });
 
-      // KPI Tiles
-      document.getElementById('summaryPresent').textContent = fmtNum(m.presentDays);
-      document.getElementById('summaryDeduction').textContent = fmtNum(m.totalDeductionDays);
-      document.getElementById('summaryExtraDays').textContent = `+${fmtNum(m.extraPayDays)}`;
-      document.getElementById('summaryPayable').textContent = fmtNum(m.salaryDays);
+      document.getElementById('ownerPortalBtn').addEventListener('click', () => {
+        if (currentRole === 'owner') {
+          openOwnerWorkspace();
+        } else {
+          document.getElementById('roleGatewayModal').classList.remove('hidden');
+          document.getElementById('ownerUserId').focus();
+        }
+      });
 
-      // Breakdown rows
-      document.getElementById('brkWoCount').textContent = fmtNum(m.wo);
-      document.getElementById('brkWoEffect').textContent = m.extraWoTaken > 0
-        ? `-${fmtNum(m.extraWoTaken)} excess WO days`
-        : `+${fmtNum(m.encashDays)} encash days`;
-      document.getElementById('brkWoEffect').className = m.extraWoTaken > 0
-        ? 'font-mono font-semibold text-rose-400'
-        : 'font-mono font-semibold text-emerald-400';
+      document.getElementById('demoTopBtn').addEventListener('click', loadDemoEntry);
+      document.getElementById('demoMobileBtn').addEventListener('click', loadDemoEntry);
+      document.getElementById('refreshStaffBtn').addEventListener('click', () => fetchActiveStaffForPeriod(true));
+      document.getElementById('closeToastBtn').addEventListener('click', hideToast);
 
-      document.getElementById('brkLeaveCount').textContent = fmtNum(m.unapprovedLeaves);
-      document.getElementById('brkLeaveDed').textContent = `${fmtNum(m.leaveDedDays)} days`;
-
-      document.getElementById('brkLateCount').textContent = fmtNum(m.lateMarks);
-      document.getElementById('brkLateHalf').textContent = fmtNum(m.lateHalfDayEquiv);
-      document.getElementById('brkLateDed').textContent = `${fmtNum(m.lateDedDays)} days`;
-
-      document.getElementById('brkHalfCount').textContent = fmtNum(m.halfDays);
-      document.getElementById('brkHalfDed').textContent = `${fmtNum(m.halfDayDedDays)} days`;
-
-      document.getElementById('brkAbsentCount').textContent = fmtNum(m.absent);
-      document.getElementById('brkAbsentDed').textContent = `${fmtNum(m.absentDedDays)} days`;
-
-      document.getElementById('brkOtHrs').textContent = fmtNum(m.otHours);
-      document.getElementById('brkOtDays').textContent = `+${fmtNum(m.otDays)} days`;
-
-      document.getElementById('brkFineAmt').textContent = `₹${fmtNum(m.fineAmount)}`;
-      document.getElementById('brkDepositType').textContent = m.depositType;
-      document.getElementById('brkDepositAmt').textContent = `₹${fmtNum(m.depositAmount)}`;
-
-      updateDraftIfVisible();
-    }
-
-    // Build exact WhatsApp formatted string matching TSG Coordination group standard
-    function buildWhatsAppText(m) {
-      const fineNote = m.fineReason ? ` (${m.fineReason})` : '';
-      const depNoteParts = [m.depositType, m.depositNote].filter(Boolean).join(' - ');
-      const depNote = m.depositAmount > 0 ? ` (${depNoteParts})` : '';
-      const lines = [
-        `1. Name - ${m.staffName} (${m.location})`,
-        `2. Number of days in Month - ${m.daysInMonth} (${m.month} ${m.year})`,
-        `3. Present Days - ${fmtNum(m.presentDays)}`,
-        `4. Absent / Leave Deductions - ${fmtNum(m.totalDeductionDays)} DAYS (Absent: ${fmtNum(m.absent)}, Half Days: ${fmtNum(m.halfDays)}, Late Marks: ${fmtNum(m.lateMarks)}, Unapproved: ${fmtNum(m.unapprovedLeaves)})`,
-        `5. Weekly Offs - ${fmtNum(m.wo)} DAYS (Encashed Extra Pay Days: ${fmtNum(m.encashDays)})`,
-        `6. OT Hours - ${fmtNum(m.otHours)} hrs (${fmtNum(m.otDays)} extra days)`,
-        `7. Fine - ₹${fmtNum(m.fineAmount)}${fineNote}`,
-        `8. Deposit Deduction - ₹${fmtNum(m.depositAmount)}${depNote}`
-      ];
-      return lines.join('\n');
-    }
-
-    function updateDraftIfVisible() {
-      const resultSection = document.getElementById('resultSection');
-      if (!resultSection.classList.contains('hidden')) {
-        const m = computeAttendanceMetrics();
-        const msg = buildWhatsAppText(m);
-        document.getElementById('whatsappOutput').value = msg;
-        document.getElementById('instructionStaffName').textContent = m.staffName || 'the staff';
-        document.getElementById('openWhatsappLink').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      }
-    }
-
-    // One-click Test Demo Entry so owner can test before connecting Google Sheets
-    function loadDemoEntry() {
-      staffSelect.value = '__NEW__';
-      newStaffWrapper.classList.remove('hidden');
-      staffNameInput.value = 'SURAJ SINGH';
-      locationSelect.value = 'Lokhandwala';
-      document.getElementById('wo').value = '2';              // 2 WO taken => 2 Encashed days
-      document.getElementById('unapprovedLeaves').value = '0';
-      document.getElementById('lateMarks').value = '2';       // 2 late marks => 0.5 day deduction
-      document.getElementById('halfDays').value = '1';        // 1 half day => 0.5 day deduction
-      document.getElementById('absent').value = '1';          // 1 absent => 1 day deduction
-      document.getElementById('otHours').value = '15';        // 15 hrs => 1.5 extra days
-      document.getElementById('fineAmount').value = '200';
-      document.getElementById('fineReason').value = 'Late uniform check';
-      document.getElementById('depositAmount').value = '500';
-      document.getElementById('depositType').value = 'Uniform';
-      document.getElementById('depositNote').value = 'Apron & cap';
-      recalculateAttendance();
-      showToast('Demo entry loaded! Tap Submit below to preview WhatsApp message.', 'info');
-    }
-
-    // Listen to Month/Year changes to update Days in Month AND reload active staff list
-    ['month', 'year'].forEach(id => {
-      document.getElementById(id).addEventListener('change', () => {
-        recalculateAttendance();
+      // Missing Month Modal Buttons
+      document.getElementById('notifySeniorBtn').addEventListener('click', notifySeniorForMissingMonth);
+      document.getElementById('closeMissingMonthStaffBtn').addEventListener('click', closeMissingMonthModal);
+      document.getElementById('closeMissingMonthOwnerBtn').addEventListener('click', closeMissingMonthModal);
+      document.getElementById('ownerCreateMissingBtn').addEventListener('click', async () => {
+        if (currentRole !== 'owner') {
+          showToast(HINDI_MSG.ownerBlocked, 'error');
+          return;
+        }
+        const m = monthSelect.value;
+        const y = yearSelect.value;
+        await executeOwnerPost({ action: 'createMonth', month: m, year: y }, HINDI_MSG.sheetCreated(m, y));
+        closeMissingMonthModal();
         fetchActiveStaffForPeriod(false);
       });
-    });
 
-    locationSelect.addEventListener('change', recalculateAttendance);
+      // Owner Workspace Buttons
+      document.getElementById('logoutOwnerBtn').addEventListener('click', logoutOwner);
+      document.getElementById('closeOwnerWorkspaceBtn').addEventListener('click', closeOwnerWorkspace);
+      document.getElementById('goAttendanceFormBtn').addEventListener('click', closeOwnerWorkspace);
+      document.getElementById('tabBtnData').addEventListener('click', () => switchOwnerLayer('data'));
+      document.getElementById('tabBtnSalary').addEventListener('click', () => switchOwnerLayer('salary'));
+      document.getElementById('tabBtnMonths').addEventListener('click', () => switchOwnerLayer('months'));
+      document.getElementById('ownerSaveSalBtn').addEventListener('click', ownerSaveStaffSalary);
+      document.getElementById('calcType1Sal').addEventListener('input', () => syncShiftCalculator('t1'));
+      document.getElementById('calcType2Sal').addEventListener('input', () => syncShiftCalculator('t2'));
+      document.getElementById('ownerCreateMonthTabBtn').addEventListener('click', () => ownerMonthAction('createMonth'));
+      document.getElementById('ownerDeleteMonthTabBtn').addEventListener('click', () => ownerMonthAction('deleteMonth'));
 
-    ['wo', 'unapprovedLeaves', 'lateMarks', 'halfDays', 'absent', 'otHours', 'fineAmount', 'fineReason', 'depositAmount', 'depositType', 'depositNote'].forEach(id => {
-      document.getElementById(id).addEventListener('input', recalculateAttendance);
-      document.getElementById(id).addEventListener('change', recalculateAttendance);
-    });
-    staffNameInput.addEventListener('input', updateDraftIfVisible);
+      // Sheet Sync Modal Buttons
+      document.getElementById('openSetupBtn').addEventListener('click', () => {
+        if (currentRole !== 'owner') {
+          document.getElementById('roleGatewayModal').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('appsScriptUrl').value = getScriptUrl();
+        document.getElementById('setupModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSetupBtn').addEventListener('click', () => {
+        document.getElementById('setupModal').classList.add('hidden');
+      });
+      document.getElementById('saveScriptUrlBtn').addEventListener('click', saveScriptUrl);
+      document.getElementById('testScriptUrlBtn').addEventListener('click', testScriptConnection);
+      document.getElementById('copyScriptCodeBtn').addEventListener('click', copyAppsScriptCode);
 
-    // Handle Simultaneous Submit: Sync to Google Sheet + Draft WhatsApp Message
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const m = computeAttendanceMetrics();
+      // Stepper Buttons (+ / -)
+      document.querySelectorAll('[data-adjust]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-adjust');
+          const delta = parseFloat(btn.getAttribute('data-delta') || '0');
+          adjustField(targetId, delta);
+        });
+      });
 
-      if (!m.staffName) {
-        if (staffSelect.value === '__NEW__') {
+      // Form Inputs & Dropdowns
+      staffSelect.addEventListener('change', () => {
+        if (staffSelect.value && staffSelect.value !== '__NEW__') {
+          staffNameInput.value = staffSelect.value;
+          newStaffWrapper.classList.add('hidden');
+        } else if (currentRole === 'owner' && staffSelect.value === '__NEW__') {
+          staffNameInput.value = '';
+          newStaffWrapper.classList.remove('hidden');
           staffNameInput.focus();
         } else {
-          staffSelect.focus();
+          staffNameInput.value = '';
+          newStaffWrapper.classList.add('hidden');
         }
-        showToast('Please select or enter a Staff Name first.', 'error');
-        return;
+      });
+
+      if (ownerSalStaffSelect) {
+        ownerSalStaffSelect.addEventListener('change', () => {
+          if (ownerSalStaffSelect.value === '__NEW__') {
+            ownerSalStaffNameInput.value = '';
+            ownerSalStaffNameInput.classList.remove('hidden');
+            ownerSalStaffNameInput.focus();
+          } else {
+            ownerSalStaffNameInput.value = ownerSalStaffSelect.value;
+            ownerSalStaffNameInput.classList.add('hidden');
+          }
+        });
       }
 
-      // Generate WhatsApp draft immediately
-      const msg = buildWhatsAppText(m);
-      const resultSection = document.getElementById('resultSection');
-      document.getElementById('whatsappOutput').value = msg;
-      document.getElementById('instructionStaffName').textContent = m.staffName;
-      document.getElementById('openWhatsappLink').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      resultSection.classList.remove('hidden');
+      monthSelect.addEventListener('change', () => fetchActiveStaffForPeriod(true));
+      yearSelect.addEventListener('change', () => fetchActiveStaffForPeriod(true));
 
-      // Sync to Google Sheet if URL is configured
-      const scriptUrl = localStorage.getItem(STORAGE_KEY) || '';
-      const syncBadge = document.getElementById('syncStatusBadge');
-      const submitBtn = document.getElementById('submitBtn');
+      ['wo', 'unapprovedLeaves', 'lateMarks', 'halfDays', 'absent', 'otHours', 'fineAmount', 'depositAmount', 'depositType'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', recalculateSummary);
+      });
 
-      if (!scriptUrl) {
-        syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        syncBadge.textContent = 'Demo Mode / URL not set - Message Ready';
-        resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        showToast('WhatsApp message ready! Connect Sheet URL in settings to auto-sync.', 'info');
-        return;
-      }
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const d = getComputedAttendance();
+        if (!d.staffName) {
+          showToast(HINDI_MSG.missingStaff, 'error');
+          staffNameInput.focus();
+          return;
+        }
 
-      // Send POST request to Google Apps Script (zero salary data in payload)
-      submitBtn.disabled = true;
-      syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700';
-      syncBadge.textContent = 'Syncing to Google Sheet...';
+        const draft = buildWhatsAppDraft(d);
+        const resultSection = document.getElementById('resultSection');
+        resultSection.classList.remove('hidden');
+        resultSection.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">4. Ready for WhatsApp &amp; Sheet</h2>
+              <p class="text-xs text-slate-400">Send to <strong class="text-white">TSG - Coordination group</strong> with Muster Card photo</p>
+            </div>
+            <span id="sheetSyncStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Syncing to Sheet...
+            </span>
+          </div>
+          <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm text-slate-100 whitespace-pre-wrap font-sans leading-relaxed">${draft}</pre>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="copyOpenWaBtn" class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+              Copy Message &amp; Open WhatsApp
+            </button>
+            <button type="button" id="copyOnlyBtn" class="py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 transition cursor-pointer">
+              Copy Message Only
+            </button>
+          </div>
+        `;
 
-      const payload = {
-        action: 'submitAttendance',
-        forcedTab: sheetTabSelect.value || '',
-        staffName: m.staffName,
-        location: m.location,
-        month: m.month,
-        year: m.year,
-        daysInMonth: m.daysInMonth,
-        wo: m.wo,
-        encashDays: m.encashDays,
-        unapprovedLeaves: m.unapprovedLeaves,
-        lateMarks: m.lateMarks,
-        halfDays: m.halfDays,
-        absent: m.absent,
-        otHours: m.otHours,
-        otDays: m.otDays,
-        fineAmount: m.fineAmount,
-        fineReason: m.fineReason,
-        depositAmount: m.depositAmount,
-        depositType: m.depositType,
-        depositNote: m.depositNote,
-        totalDeductionDays: m.totalDeductionDays,
-        presentDays: m.presentDays,
-        salaryDays: m.salaryDays
-      };
+        const copyDraft = () => {
+          const ta = document.createElement('textarea');
+          ta.value = draft;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(HINDI_MSG.copiedWhatsApp, 'success');
+        };
 
-      try {
-        await fetch(scriptUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+        document.getElementById('copyOnlyBtn').addEventListener('click', copyDraft);
+        document.getElementById('copyOpenWaBtn').addEventListener('click', () => {
+          copyDraft();
+          window.open(`https://wa.me/?text=${encodeURIComponent(draft)}`, '_blank');
         });
 
-        syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        syncBadge.textContent = 'Synced to Salary Sheet ✓';
-        showToast(`Attendance synced for ${m.staffName}! Now send WhatsApp message.`, 'success');
-      } catch (err) {
-        syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
-        syncBadge.textContent = 'Sync Failed - Copy WhatsApp Manually';
-        showToast('Could not reach Google Sheet. Check URL in Sheet Sync settings.', 'error');
-      } finally {
-        submitBtn.disabled = false;
         resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    });
 
-    // Clipboard copy helper using document.execCommand('copy') for iframe/mobile reliability
-    function copyTextToClipboard(text) {
-      const tempArea = document.createElement('textarea');
-      tempArea.value = text;
-      tempArea.setAttribute('readonly', '');
-      tempArea.style.position = 'fixed';
-      tempArea.style.opacity = '0';
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      tempArea.setSelectionRange(0, 99999);
-      let ok = false;
-      try {
-        ok = document.execCommand('copy');
-      } catch (err) {
-        ok = false;
-      }
-      document.body.removeChild(tempArea);
-      return ok;
-    }
-
-    function copyWhatsAppMessage(openingWhatsApp) {
-      const msg = document.getElementById('whatsappOutput').value;
-      if (!msg) return;
-      copyTextToClipboard(msg);
-      const copyBtnText = document.getElementById('copyBtnText');
-      copyBtnText.textContent = 'Copied ✓';
-      setTimeout(() => { copyBtnText.textContent = 'Copy Only'; }, 2500);
-      if (openingWhatsApp) {
-        showToast('Copied! Paste in "TSG - Coordination group" & attach Muster Card.', 'success');
-      } else {
-        showToast('Message copied! Paste in "TSG - Coordination group" on WhatsApp.', 'success');
-      }
-    }
-
-    function copyAppsScriptCode() {
-      const code = document.getElementById('appsScriptSnippet').textContent;
-      copyTextToClipboard(code);
-      showToast('Google Apps Script code copied to clipboard!', 'success');
-    }
-
-    // Modal & Google Apps Script URL Persistence
-    const setupModal = document.getElementById('setupModal');
-    document.getElementById('openSetupBtn').addEventListener('click', () => {
-      setupModal.classList.remove('hidden');
-    });
-    document.getElementById('closeSetupBtn').addEventListener('click', () => {
-      setupModal.classList.add('hidden');
-    });
-    setupModal.addEventListener('click', (e) => {
-      if (e.target === setupModal) setupModal.classList.add('hidden');
-    });
-
-    function loadSavedScriptUrl() {
-      const saved = localStorage.getItem(STORAGE_KEY) || '';
-      const input = document.getElementById('appsScriptUrl');
-      const dot = document.getElementById('connectionDot');
-      const statusText = document.getElementById('urlStatusText');
-      input.value = saved;
-      if (saved) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        statusText.textContent = 'Connected: Web App URL is saved in this browser.';
-        statusText.className = 'text-[11px] text-emerald-400';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        statusText.textContent = 'Not connected yet — running in Demo / WhatsApp Draft mode.';
-        statusText.className = 'text-[11px] text-slate-400';
-      }
-    }
-
-    function saveScriptUrl() {
-      const val = document.getElementById('appsScriptUrl').value.trim();
-      if (!val) {
-        localStorage.removeItem(STORAGE_KEY);
-        loadSavedScriptUrl();
-        fetchActiveStaffForPeriod();
-        showToast('Sheet Sync URL cleared.', 'info');
-        return;
-      }
-      if (!val.startsWith('https://script.google.com/')) {
-        showToast('Please enter a valid Google Apps Script URL (https://script.google.com/...).', 'error');
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, val);
-      loadSavedScriptUrl();
-      fetchActiveStaffForPeriod();
-      showToast('Sheet Sync URL saved! Loading active staff...', 'success');
-    }
-
-    async function testScriptConnection() {
-      const val = document.getElementById('appsScriptUrl').value.trim();
-      if (!val) {
-        showToast('Paste your Web App URL first, then click Test Sync.', 'error');
-        return;
-      }
-      showToast('Testing connection to Google Sheet...', 'info');
-      try {
-        const res = await fetch(`${val}?month=${encodeURIComponent(monthSelect.value)}&year=${encodeURIComponent(yearSelect.value)}`);
-        const data = await res.json();
-        if (data && data.status === 'ok') {
-          showToast(`Connected! Found sheet "${data.sheet || 'Salary Sheet'}" with ${(data.staff || []).length} active staff.`, 'success');
-        } else {
-          showToast('Endpoint responded, verify deployment permissions.', 'info');
+        const url = getScriptUrl();
+        const badge = document.getElementById('sheetSyncStatusBadge');
+        if (!url) {
+          if (badge) badge.textContent = 'Local Draft Ready (Sheet URL Not Set)';
+          return;
         }
-      } catch (err) {
-        showToast('Could not verify via GET — ensure "Who has access: Anyone" is set.', 'error');
+
+        try {
+          const forcedTab = sheetTabSelect && sheetTabSelect.value ? sheetTabSelect.value : '';
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ ...d, role: currentRole, forcedTab })
+          });
+          const resp = await res.json();
+          if (resp && resp.status === 'success') {
+            if (badge) {
+              badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+              badge.textContent = `Synced to "${resp.sheet}" (Row ${resp.row}) ✓`;
+            }
+            showToast(HINDI_MSG.syncSuccess(d.staffName), 'success');
+          } else {
+            if (badge) badge.textContent = 'Sheet Sync Error';
+            showToast(resp?.message || HINDI_MSG.syncFailed, 'error');
+          }
+        } catch (err) {
+          if (badge) badge.textContent = 'Sheet Sync Failed';
+          showToast(HINDI_MSG.syncFailed, 'error');
+        }
+      });
+
+      // Boot Sequence
+      initDefaultPeriod();
+      const savedUrl = getScriptUrl();
+      updateConnectionStatus(Boolean(savedUrl));
+      if (savedUrl) {
+        document.getElementById('appsScriptUrl').value = savedUrl;
       }
-    }
 
-    // Toast notification helper
-    let toastTimer = null;
-    function showToast(message, type = 'info') {
-      const banner = document.getElementById('toastBanner');
-      const msgEl = document.getElementById('toastMessage');
-      msgEl.textContent = message;
-
-      banner.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-xl shadow-2xl border flex items-center justify-between gap-3 text-sm font-medium transition-all';
-      if (type === 'success') {
-        banner.classList.add('bg-emerald-950/95', 'border-emerald-500/50', 'text-emerald-200');
-      } else if (type === 'error') {
-        banner.classList.add('bg-rose-950/95', 'border-rose-500/50', 'text-rose-200');
-      } else {
-        banner.classList.add('bg-slate-900/95', 'border-amber-500/50', 'text-amber-100');
+      let savedRole = null;
+      try { savedRole = sessionStorage.getItem(ROLE_KEY); } catch (_) {}
+      if (savedRole === 'owner' || savedRole === 'staff') {
+        applyRoleUI(savedRole);
       }
 
-      banner.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 4500);
-    }
-
-    function hideToast() {
-      document.getElementById('toastBanner').classList.add('hidden');
-    }
+      recalculateSummary();
+      fetchActiveStaffForPeriod(false);
+    })();
   </script>
 </body>
 </html>
